@@ -5,6 +5,7 @@ import Link from "next/link";
 import { EmptyStock } from "@/components/commerce/empty-stock";
 import { FaqList } from "@/components/commerce/faq-list";
 import { ProductCard } from "@/components/commerce/product-card";
+import { Teardown } from "@/components/teardown/teardown";
 import { ButtonLink } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
@@ -12,7 +13,6 @@ import { FAULT_LABEL, type FAULTS } from "@/domain/requests";
 import { getBusiness, getFaqs, getTestimonials } from "@/repositories/content";
 import { getFeaturedProducts, getPublicProducts } from "@/services/catalog";
 import heroImage from "../../public/img/hero.webp";
-import serviceImage from "../../public/img/servicio.webp";
 import tradeImage from "../../public/img/canje.webp";
 
 export const revalidate = 300;
@@ -185,11 +185,13 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="shell section grid items-center gap-12 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
-        <div>
+      <section>
+        <Teardown>
           <h2 className="text-title">Servicio técnico para tu iPhone</h2>
-          <p className="mt-5 max-w-lg text-lg text-soft">Elegí lo que más se parece a tu problema. El presupuesto lo confirmamos después de revisar el equipo.</p>
-          <ul className="mt-8 border-t border-line">
+        </Teardown>
+        <div className="shell grid gap-x-16 gap-y-8 pb-[clamp(4.5rem,9vw,8.5rem)] pt-10 lg:grid-cols-[1fr_1.5fr]">
+          <p className="max-w-lg text-lg text-soft">Elegí lo que más se parece a tu problema. El presupuesto lo confirmamos después de revisar el equipo.</p>
+          <ul className="border-t border-line">
             {SERVICES.map((s) => (
               <li key={s.fault} className="border-b border-line">
                 <Link href={`/servicio-tecnico?falla=${s.fault}`} className="group flex items-center justify-between gap-4 py-4">
@@ -203,7 +205,6 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
-        <Image src={serviceImage} alt="Ilustración de un teléfono desarmado: pantalla, batería, placa, chasis y tapa" sizes="(min-width: 1024px) 40rem, 92vw" className="order-first w-full lg:order-none" />
       </section>
 
       {testimonials.length > 0 && (

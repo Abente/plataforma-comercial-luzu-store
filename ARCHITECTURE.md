@@ -28,7 +28,7 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Decisión | Motivo |
 |---|---|
 | Sin Cache Components de Next 16; ISR de 5 min con tope de 10 | Una ficha vendida debe responder 404 real, y no puede servirse una copia vieja tras horas sin visitas |
-| Sin Framer Motion | Las animaciones necesarias son CSS; menos JavaScript en móvil |
+| Sin Framer Motion | Las demás animaciones son CSS; menos JavaScript en móvil |
 | Sin shadcn/ui por ahora | `<dialog>`, `<details>` y radios nativos cubren la Fase 1. Reevaluar para el panel |
 | Filtros en la URL | Se comparten, sobreviven a la recarga y funcionan sin JavaScript |
 | Filtro "Disponibilidad" omitido | El catálogo solo contiene disponibles: el filtro tendría una sola opción |
@@ -38,4 +38,7 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Instagram si no hay WhatsApp | El número está pendiente. Instagram no admite texto precargado: se copia al portapapeles |
 | `/admin` responde 404 | Un panel sin autenticación sería peor que ninguno. Fase 2 |
 | Imágenes propias en 3D | No hay fotos autorizadas. Teléfonos genéricos, sin logo. Fuente en `tools/render/` |
+| Desarme: secuencia de 100 cuadros en canvas, no GLB con Three.js | Luz, sombras y reflejos ya calculados, sin WebGL ni 3D en tiempo real en celulares modestos. Dos encuadres: apaisado y vertical |
+| Desarme: `position: sticky` y ScrollTrigger solo para el progreso | El alto está reservado por CSS: sin saltos de layout ni scroll intervenido. GSAP se descarga recién cerca de la sección |
+| Desarme: solo se descomprimen los cuadros cercanos | Los 100 descomprimidos ocuparían unos 500 MB de memoria |
 | Tipografía Host Grotesk local (licencia OFL) | Sin pedidos a terceros |

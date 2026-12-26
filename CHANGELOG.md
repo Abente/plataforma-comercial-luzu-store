@@ -1,6 +1,7 @@
 # Cambios
 
 ## Sin publicar
+- Portada, servicio técnico: el equipo se desarma con el scroll y se arma al subir. Secuencia 3D propia, con versión quieta para movimiento reducido.
 - Demo navegable sin servidor (`tools/demo`), para mostrar el sitio antes de publicarlo.
 - Primera migración de la base de datos, con permisos por rol, auditoría y pruebas locales. La web todavía no la usa.
 

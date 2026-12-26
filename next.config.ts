@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Carpeta con versión en el nombre: su contenido nunca cambia.
+      { source: "/img/desarme/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       {
         source: "/:path*",
         headers: [

@@ -28,6 +28,10 @@ También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_
 | Hay logo oficial | Se quitó el ícono provisorio con letra |
 | Asesor: Fase 3 en ambos | Se adelantó la versión por reglas |
 
+## Desarme con scroll (portada, servicio técnico)
+`src/components/teardown/`. Para volver a renderizar: `teardown.py` por cada encuadre, después `export-teardown.mjs`, y subir el número de versión de la carpeta en `config.ts` y en el exportador. Si cambian las posiciones finales, revisar `labels.ts`.
+El modelo es propio y genérico: disposición plausible, no la de un modelo de iPhone real. Para más realismo hace falta un modelo 3D con licencia o fotos de un desarme real del taller.
+
 ## Demo
 `npm run build:demo` empaqueta las páginas reales para verlas sin hosting. Los equipos y precios son ficticios y está avisado en pantalla. No reemplaza a la web: no tiene servidor ni aparece en buscadores.
 
