@@ -2,6 +2,7 @@
 
 ```bash
 npm test            # unitarias
+npm run test:db     # migraciones y permisos en un Postgres local descartable (necesita Postgres instalado)
 npm run test:e2e    # compila dos variantes y las prueba en Chromium
 ```
 

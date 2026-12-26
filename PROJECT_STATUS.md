@@ -33,4 +33,5 @@ Las capacidades por modelo en `domain/iphone-models.ts` se cargaron por conocimi
 
 ## Próximos pasos
 1. Cargar los datos de arriba y publicar una vista previa, con autorización.
-2. Fase 2: crear el proyecto de Supabase (requiere autorización), migraciones con RLS, guardado de solicitudes y panel.
+2. Fase 2: el responsable autorizó un proyecto gratuito de Supabase el 26/12/2026. No se creó: falta conectar su cuenta. Después pidió hacerlo "como Barbanaza", que está en Base44; falta que confirme la plataforma.
+3. Hecho en la rama `claude/fase-2-base-de-datos`: migración con permisos por fila y 41 comprobaciones locales. Falta aplicarla, guardar solicitudes desde la web y el panel.

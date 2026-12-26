@@ -1,6 +1,8 @@
 # Esquema de base de datos
 
-> **Diseño para la Fase 2. No está implementado: no hay migraciones ni base de datos.** Hoy los datos viven en `content/`.
+> **La base real no existe todavía y la web no usa nada de esto.** Hoy los datos viven en `content/`.
+>
+> `supabase/migrations/` tiene una primera migración, probada solo en un Postgres local que imita los permisos de Supabase (`npm run test:db`). Donde difiera de la tabla de abajo, manda la migración: canjes y reparaciones comparten la tabla `requests`, las fotos de producto van en `products.photos`, y `request_photos` y `price_rules` no están hechas.
 
 | Tabla | Contenido | Acceso |
 |---|---|---|
