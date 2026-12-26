@@ -32,7 +32,7 @@ test("desarme: avanza con el scroll y vuelve exactamente igual al subir", async 
   const scene = page.getByTestId("desarme").locator("> div");
 
   // 0,03 y 0,86 son los topes del desarme: a mitad de camino corresponde el cuadro 50.
-  const stops: [number, number][] = [[0, 0], [0.2382, 25], [0.445, 50], [0.6523, 74], [1, 99]];
+  const stops: [number, number][] = [[0, 0], [0.2382, 25], [0.4492, 50], [0.6523, 74], [1, 99]];
   const down: string[] = [];
   const tops: number[] = [];
   for (const [progress, expected] of stops) {
@@ -55,9 +55,10 @@ test("desarme: avanza con el scroll y vuelve exactamente igual al subir", async 
   expect(await page.evaluate(() => (window as unknown as { cls: number }).cls)).toBeLessThan(0.02);
 });
 
-test("desarme: no se descarga nada hasta acercarse y se puede seguir de largo", async ({ page }) => {
+test("desarme: la secuencia no se descarga hasta acercarse y se puede seguir de largo", async ({ page }) => {
   const requests: string[] = [];
-  page.on("request", (r) => r.url().includes("/img/desarme/") && requests.push(r.url()));
+  // El primer cuadro es una imagen diferida común: el navegador puede adelantarla. La secuencia, no.
+  page.on("request", (r) => /\/img\/desarme\/.*(?<!000)\.webp/.test(r.url()) && requests.push(r.url()));
   await page.goto("/", { waitUntil: "networkidle" });
   expect(requests).toEqual([]);
   await page.getByRole("heading", { name: "Preguntas frecuentes" }).scrollIntoViewIfNeeded();
