@@ -5,8 +5,9 @@ import { Battery } from "@/components/commerce/battery";
 import { CompareToggle } from "@/components/commerce/compare";
 import { ContactLink } from "@/components/commerce/contact-link";
 import { ProductPhoto } from "@/components/commerce/product-photo";
+import { SelectLink } from "@/components/commerce/select-link";
 import { ShareButton } from "@/components/commerce/share-button";
-import { ButtonLink, buttonClass } from "@/components/ui/button";
+import { buttonClass } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
 import { formatStorage, getModel } from "@/domain/iphone-models";
@@ -113,7 +114,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
             </p>
             {product.description && <p className="mt-5">{product.description}</p>}
             <ContactLink contact={contact} select={selection} className={buttonClass("primary", "mt-7 w-full max-lg:hidden")}>Consultar por este equipo</ContactLink>
-            <ButtonLink href={`/agendar?equipo=${product.slug}&motivo=compra`} variant="secondary" className="mt-3 w-full max-lg:mt-6">Agendar para verlo</ButtonLink>
+            <SelectLink select={selection} href={`/agendar?equipo=${product.slug}&motivo=compra`} variant="secondary" className="mt-3 w-full max-lg:mt-6">Agendar para verlo</SelectLink>
             <div className="mt-2 flex flex-wrap items-center gap-x-6">
               <ShareButton title={productTitle(product)} text={summary(product)} sku={product.sku} />
               <CompareToggle slug={product.slug} title={productTitle(product)} />
@@ -130,7 +131,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
             <div className="mt-8 rounded-panel bg-tint p-6 sm:p-7">
               <p className="text-heading font-medium">¿Tenés un iPhone para entregar?</p>
               <p className="mt-2">Contanos cómo está y pagá solo la diferencia.</p>
-              <ButtonLink href={`/plan-canje?equipo=${product.slug}`} className="mt-5">Cotizar mi iPhone</ButtonLink>
+              <SelectLink select={selection} href={`/plan-canje?equipo=${product.slug}`} className="mt-5">Cotizar mi iPhone</SelectLink>
             </div>
           </div>
         </div>

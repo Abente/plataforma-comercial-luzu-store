@@ -127,6 +127,20 @@ test("el equipo elegido acompaña la visita y se cambia sin perder el formulario
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`Me interesa: ${chosen}`);
 });
 
+test("agendar desde la ficha mantiene el equipo aunque la agenda esté apagada", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await page.goto(PRODUCT);
+  await page.getByRole("link", { name: "Agendar para verlo" }).click();
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Coordinar una visita" }).click();
+  await popup;
+  await page.bringToFront();
+  const message = await page.evaluate(() => navigator.clipboard.readText());
+  expect(message).toContain("Me interesa: iPhone 15 128 GB");
+  expect(message).toMatch(/Ref: DEMO-\S+ · web-agenda/);
+});
+
 test("comparador: hasta tres, con recomendación según el uso", async ({ page }) => {
   await page.goto("/equipos");
   const boxes = page.getByRole("checkbox", { name: /^Comparar / });
