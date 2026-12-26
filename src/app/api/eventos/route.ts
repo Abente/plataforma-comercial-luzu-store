@@ -4,7 +4,7 @@ import { trackEvent } from "@/repositories/public-requests";
 import { clientHash } from "@/services/client-origin";
 
 const event = z.object({
-  type: z.enum(["whatsapp_click", "instagram_click", "share", "advisor_completed"]),
+  type: z.enum(["whatsapp_click", "instagram_click", "share", "advisor_completed", "view_item"]),
   origin: z.string().max(40).optional(),
   sku: z.string().max(40).optional(),
   campaign: z.string().max(80).optional(),

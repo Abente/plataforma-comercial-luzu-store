@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
 const ITEMS: [string, string, boolean?][] = [
-  ["/admin", "Hoy"], ["/admin/clientes", "Clientes"], ["/admin/inventario", "Inventario"], ["/admin/ventas", "Ventas"], ["/admin/turnos", "Turnos"],
+  ["/admin", "Hoy"], ["/admin/clientes", "Clientes"], ["/admin/inventario", "Inventario"], ["/admin/listas", "Listas", true], ["/admin/encargos", "Encargos"], ["/admin/ventas", "Ventas"], ["/admin/turnos", "Turnos"],
   ["/admin/reparaciones", "Reparaciones"], ["/admin/gastos", "Gastos", true], ["/admin/configuracion", "Configuración", true],
 ];
 

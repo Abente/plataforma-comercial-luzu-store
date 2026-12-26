@@ -25,6 +25,30 @@ Fuentes: LUZU_CONTEXT.md (26/12/2026) y el prompt maestro. Tres categorías que 
 | Sin testimonios con fuente y consentimiento, la sección no existe | `testimonialsSchema` |
 | Clic, conversación, visita y venta se cuentan por separado | panel |
 
+### Inventario híbrido, señas y encargos (confirmadas por el propietario, 26/12/2026)
+
+Tienen prioridad sobre cualquier supuesto anterior. Las hace cumplir la base (`20261227100000_abastecimiento.sql`), con pruebas en `tests/db/abastecimiento.test.sql`.
+
+| Regla | Cómo se cumple |
+|---|---|
+| Stock propio: entrega inmediata, sin seña, con cita previa | `create_order` rechaza unidades propias |
+| Oferta de proveedor: solo por encargo y con seña previa | `products.delivery` se calcula del origen, no se escribe |
+| Una oferta nunca pasa a entrega inmediata sin haberse comprado | Trigger `origin_guard`; solo `acquire_offer` o la recepción de un encargo crean la unidad |
+| No se pide seña antes de confirmar disponibilidad | Orden de estados en `advance_order` |
+| Un comprobante enviado no es una seña acreditada | Exige verificación y anotar dónde se vio |
+| Seña a la mañana: suele llegar esa tarde. A la tarde: al día siguiente | `estimateDelivery`. Sin hora de corte cargada, no da fecha |
+| La seña no es una venta | Se factura una sola vez, el total, al entregar |
+| Las ofertas no son capital | `metrics` y `supply_now` |
+| Una lista vencida no afirma disponibilidad | `offer_live`, también en la lectura pública |
+| Importar no publica: el propietario aprueba | `apply_import`; lo dudoso sin revisar lo frena |
+| Lista completa: lo ausente se retira. Lista parcial: no toca el resto | `apply_import` |
+| Dos usados parecidos no se dan por la misma unidad | `match_import` los marca dudosos |
+| Un cambio de costo no altera encargos ni ventas | El encargo guarda su propio costo |
+| Costos, proveedores, reglas de precio y criterio: solo administrador | Permisos por fila |
+| El puntaje orienta: no publica, no compra ni cambia precios | No tiene ningún camino para hacerlo |
+
+**Pendientes de que las cargue el propietario** (vacías a propósito): hora de corte, días laborales, feriados, monto de seña, condiciones de cancelación y devolución, reglas de precio y margen mínimo.
+
 ## B. Declaradas, pendientes de confirmar
 
 No están publicadas ni automatizadas. El detalle es interno: está en `BUSINESS_RULES_PENDIENTES.md`, que no se versiona porque este repositorio es público.

@@ -2,36 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { env } from "@/config/env";
-import { isDay } from "@/domain/dates";
 import { formatStorage, getModel } from "@/domain/iphone-models";
 import {
   APPOINTMENT_REASON_LABEL, APPOINTMENT_STATUS_LABEL, CONSENT_LABEL, INTERACTION_LABEL, LEAD_STATUS_LABEL, ORIGIN_LABEL, PAYMENT_LABEL,
-  PRIORITY_LABEL, PRODUCT_STATUS_LABEL, REPAIR_STATUS_LABEL, ROLE_LABEL, SERVICE_LABEL, UNIT_COST_LABEL, VARIANT_LABEL, type KeyOf,
+  PRIORITY_LABEL, PRODUCT_STATUS_LABEL, REPAIR_STATUS_LABEL, ROLE_LABEL, SERVICE_LABEL, UNIT_COST_LABEL, VARIANT_LABEL,
 } from "@/domain/operations";
 import { CONDITIONS } from "@/domain/product";
 import { DEDUCTIONS } from "@/domain/quote";
 import { instagramSchema } from "@/domain/requests";
 import { z } from "@/domain/zod";
 import { hashPassword, MIN_PASSWORD } from "@/services/password";
+import { blankToNull, checkbox, day, model, money, oneOf, optionalDay, optionalInt, optionalMoney, optionalUuid, phone, required, text, uuid } from "@/services/fields";
 import { login, logout } from "@/services/session";
 import { staffAction, type ActionState } from "@/services/staff-action";
-
-// ---------- Campos ----------
-const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);
-const text = (max: number) => z.preprocess(blankToNull, z.string().trim().max(max, `Máximo ${max} caracteres.`).nullish()).transform((v) => v ?? null);
-const required = (what: string, max: number) => z.string(`Falta ${what}.`).trim().min(1, `Falta ${what}.`).max(max, `${what}: máximo ${max} caracteres.`);
-const money = (what: string) => z.coerce.number(`Revisá ${what}.`).min(0, `Revisá ${what}.`).max(999_999, `Revisá ${what}.`).transform((n) => Math.round(n * 100) / 100);
-const optionalMoney = (what: string) => z.preprocess(blankToNull, money(what).nullish()).transform((v) => v ?? null);
-const optionalInt = (min: number, max: number, message: string) => z.preprocess(blankToNull, z.coerce.number(message).int(message).min(min, message).max(max, message).nullish()).transform((v) => v ?? null);
-const day = (what: string) => z.string().refine(isDay, `Revisá ${what}.`);
-const optionalDay = (what: string) => z.preprocess(blankToNull, day(what).nullish()).transform((v) => v ?? null);
-const uuid = z.uuid("Registro inválido.");
-const optionalUuid = z.preprocess(blankToNull, uuid.nullish()).transform((v) => v ?? null);
-const checkbox = z.preprocess((v) => v === "on", z.boolean());
-const oneOf = <T extends Record<string, string>>(map: T, message = "Elegí una opción válida.") =>
-  z.string(message).refine((v): v is KeyOf<T> => Object.hasOwn(map, v), message);
-const model = z.string("Elegí el modelo.").refine((id) => getModel(id) !== undefined, "Elegí un modelo de la lista.");
-const phone = z.preprocess(blankToNull, z.string().max(25).refine((v) => /^\D*(\d\D*){10,13}$/.test(v), "El celular va con código de área.").nullish()).transform((v) => v ?? null);
 
 // ---------- Sesión ----------
 export async function signIn(input: FormData): Promise<ActionState> {
@@ -70,6 +53,7 @@ const productSchema = z.object({
   published: checkbox, featured: checkbox,
 })
   .refine((d) => getModel(d.model_id)?.storagesGb.includes(d.storage_gb), "Ese modelo no existe con esa capacidad.")
+  .refine((d) => d.id !== null || d.origin === "propio" || d.origin === "permuta", "Lo de proveedores se carga desde Listas.")
   .refine((d) => d.origin === "proveedor" || (d.cost_usd !== null && d.acquired_on !== null), "El stock propio y los canjes necesitan costo y fecha: sin eso el capital queda mal.")
   .refine((d) => !d.published || d.price_usd, "Para publicarlo falta el precio.")
   .refine((d) => !d.published || d.condition === "nuevo" || d.battery_pct !== null, "Para publicar un usado falta la batería.");
@@ -286,6 +270,7 @@ export const setUserActive = async (input: FormData) =>
 const REMOVABLE = {
   gasto: ["expenses", "id"], costo: ["unit_costs", "id"], foto: ["product_photos", "id"], horario: ["availability", "id"], dia: ["blocked_days", "day"],
   toma: ["trade_values", "id"], descuento: ["trade_deductions", "id"], precio: ["repair_prices", "id"],
+  regla: ["price_rules", "id"], criterio: ["buying_criteria", "id"],
 } as const;
 export const removeRow = async (input: FormData) =>
   staffAction(z.object({ what: z.enum(Object.keys(REMOVABLE) as (keyof typeof REMOVABLE)[]), id: z.string().max(40) }), input, async (tx, d) => {

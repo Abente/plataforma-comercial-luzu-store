@@ -50,6 +50,7 @@ export function CatalogFilterBar({ fields, values, activeCount }: Props) {
           <input name="aporte" inputMode="numeric" pattern="[0-9]*" maxLength={5} defaultValue={values.aporte ?? ""} onBlur={apply} className="mt-1.5 block h-12 w-full rounded-control border border-field bg-white px-3 text-base font-normal" />
         </label>
       )}
+      {values.destacados && <input type="hidden" name="destacados" value="si" />}
       {fields.map((f) => {
         const current = String(values[f.name] ?? "");
         return (

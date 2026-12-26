@@ -21,6 +21,12 @@
 | Clientes, seguimientos y permisos | Pendiente | Con base |
 | Reparaciones con enlace privado | Pendiente | Con base |
 | Fotos reales por unidad | Pendiente | Con base: se suben desde el panel. Faltan las fotos |
+| Stock propio y ofertas de proveedor separados; entrega inmediata o por encargo | Pendiente | Web funcional; administrarlo, con base |
+| Importador de listas (texto, TXT, CSV, XLSX), estrellas, revisión, vigencia y deshacer | Pendiente | Con base |
+| Precios por reglas | Pendiente | Con base. **Sin reglas cargadas no sugiere precio** |
+| Oportunidades con puntaje explicado y «Mi criterio» | Pendiente | Con base. Son reglas, no un modelo entrenado |
+| Encargos con seña | Pendiente | Con base. **Sin hora de corte no estima fecha** |
+| Listas en PDF o captura | Pendiente | **Pendiente** |
 | Avisos a n8n | Pendiente | Requiere integración externa: código listo, nunca conectado |
 | WhatsApp Business Platform | Pendiente | Requiere integración externa: recibe avisos, no envía mensajes |
 | Google Calendar | Pendiente | Requiere integración externa: hoy, archivo `.ics` para el cliente |
@@ -37,6 +43,7 @@
 6. Tablas de canje y lista de reparaciones, para activar la cotización.
 7. Revisión legal de privacidad y términos.
 8. Dominio y cuenta de hosting (paga).
+9. Para los encargos: hora de corte, días laborales, monto de seña, cancelaciones, reglas de precio y margen mínimo.
 
 También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_PENDIENTES.md, y el enlace linktr.ee/luzustore, que no se pudo abrir desde el entorno de desarrollo.
 

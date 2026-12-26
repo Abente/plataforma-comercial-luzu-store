@@ -73,6 +73,8 @@ function explain(p: PublicProduct, req: AdvisorRequest, budget: number): Recomme
   if (model.large) pros.push("Es la versión grande: pantalla más amplia y más batería que la estándar.");
   else if (wantsBattery) cons.push("No es la versión con la batería más grande de su generación.");
 
+  if (p.delivery === "inmediata") pros.push("Tiene entrega inmediata, sin seña.");
+  else cons.push("Es por encargo: confirmamos que esté y se pide con seña.");
   if (p.condition === "nuevo") pros.push("Es un equipo nuevo.");
   if (p.batteryPct !== null) {
     if (p.batteryPct >= 90) pros.push(`Batería al ${p.batteryPct}%.`);

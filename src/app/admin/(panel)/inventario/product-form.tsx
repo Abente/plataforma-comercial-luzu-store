@@ -9,7 +9,8 @@ export function ProductForm({ product: p, internal: i }: { product?: ProductRow;
   return (
     <ActionForm action={saveProduct} submit={p ? "Guardar cambios" : "Crear equipo"} className="grid grid-cols-2 gap-4 lg:grid-cols-3">
       <input type="hidden" name="id" value={p?.id ?? ""} />
-      <Select label="Origen" name="origin" defaultValue={p?.origin ?? "propio"} options={ORIGIN_LABEL} className="max-sm:col-span-2" />
+      {p?.origin === "proveedor" || p?.origin === "encargo" ? <input type="hidden" name="origin" value={p.origin} />
+        : <Select label="Origen" name="origin" defaultValue={p?.origin ?? "propio"} options={{ propio: ORIGIN_LABEL.propio, permuta: ORIGIN_LABEL.permuta }} className="max-sm:col-span-2" />}
       <Select label="Modelo" name="model_id" defaultValue={p?.model_id ?? ""} empty="Elegí" required className="max-sm:col-span-2"><ModelOptions /></Select>
       <Select label="Capacidad" name="storage_gb" defaultValue={p?.storage_gb ?? ""} empty="Elegí" options={STORAGES} required />
       <Field label="Color" name="color" defaultValue={p?.color} required maxLength={40} />
@@ -18,7 +19,7 @@ export function ProductForm({ product: p, internal: i }: { product?: ProductRow;
       <Money label="Precio de venta" name="price_usd" defaultValue={p?.price_usd ?? ""} />
       <fieldset className="col-span-full grid grid-cols-2 gap-4 rounded-control bg-mist p-4 lg:grid-cols-3">
         <legend className="float-left col-span-full w-full font-semibold">Interno: nunca se muestra en la web</legend>
-        <Money label="Costo o valor de toma" name="cost_usd" defaultValue={i?.cost_usd ?? ""} hint="Si es de proveedor, dejalo vacío hasta comprarlo." />
+        <Money label="Costo o valor de toma" name="cost_usd" defaultValue={i?.cost_usd ?? ""} />
         <Field label="Fecha de compra" name="acquired_on" type="date" defaultValue={i?.acquired_on ?? ""} />
         <Field label="Proveedor" name="supplier" defaultValue={i?.supplier ?? ""} maxLength={120} />
         <Field label="IMEI" name="imei" defaultValue={i?.imei ?? ""} maxLength={40} autoComplete="off" />

@@ -14,7 +14,7 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const p = await searchParams;
   const filter = { q: one(p.q), origin: one(p.origen), status: one(p.estado), order: one(p.orden) };
   const { products, admin } = await panel(async (tx, user) => ({ admin: user.role === "admin", products: await listProducts(tx, user.role === "admin", filter) }));
-  const owned = products.filter((x) => x.origin !== "proveedor");
+  const owned = products.filter((x) => x.origin === "propio" || x.origin === "permuta");
   return (
     <>
       <PanelTitle action={admin && <div className="flex gap-3"><a download href="/admin/exportar/inventario" className="inline-flex min-h-12 items-center px-2 text-luzu underline underline-offset-4">CSV</a><ButtonLink href="/admin/inventario/nuevo">Nuevo equipo</ButtonLink></div>}>Inventario</PanelTitle>

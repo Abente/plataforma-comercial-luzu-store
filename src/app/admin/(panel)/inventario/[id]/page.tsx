@@ -28,11 +28,13 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/inv
   const { product: p, accounts: a, photos } = d;
   const name = deviceName(p.model_id, p.storage_gb);
   const sold = p.status === "vendido";
+  const offer = p.origin === "proveedor";
   return (
     <>
-      <PanelTitle action={!sold && <ButtonLink href={`/admin/ventas/nueva?equipo=${p.id}`}>Registrar venta</ButtonLink>}>{name}</PanelTitle>
+      <PanelTitle action={!sold && offer ? <ButtonLink href={`/admin/encargos/nuevo?equipo=${p.id}`}>Crear encargo</ButtonLink> : !sold && <ButtonLink href={`/admin/ventas/nueva?equipo=${p.id}`}>Registrar venta</ButtonLink>}>{name}</PanelTitle>
       <p className="-mt-3 mb-6 flex flex-wrap items-center gap-2 text-soft"><Tag tone={p.status === "disponible" ? "good" : "neutral"}>{PRODUCT_STATUS_LABEL[p.status]}</Tag>{p.sku}. {ORIGIN_LABEL[p.origin]}. {p.color}. {p.price_usd ? formatUsd(p.price_usd) : "Sin precio"}</p>
-      {!sold && (
+      {offer && <p className="mb-7 max-w-3xl rounded-control bg-tint p-4">Es la publicación de una oferta de proveedor: se vende por encargo, con seña, y no suma al capital. Su precio y su vigencia se manejan en «Listas». En usados, subí solo fotos de esa misma unidad.</p>}
+      {!sold && !offer && (
         <Block title="Estado y disponibilidad">
           <ActionForm action={setProductStatus} submit="Confirmar" className="grid items-end gap-4 sm:grid-cols-[16rem_auto]">
             <input type="hidden" name="id" value={p.id} />
@@ -55,8 +57,7 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/inv
       </Block>
       {a && (
         <>
-          <Block title="Costo final de la unidad">
-            {p.origin === "proveedor" && <p className="mb-4 rounded-control bg-tint p-4">Es de proveedor: no suma al capital invertido. Cuando lo compres, cambiá el origen a «Stock propio» y cargá costo y fecha.</p>}
+          {!offer && <Block title="Costo final de la unidad">
             <Rows empty="">
               {[
                 <Row key="base" title={p.origin === "permuta" ? "Valor de toma" : "Costo de compra"} detail={a.internal?.acquired_on && formatDay(a.internal.acquired_on)} side={a.internal?.cost_usd != null ? formatUsd(a.internal.cost_usd) : "Sin cargar"} />,
@@ -72,9 +73,9 @@ export default async function ProductAdminPage({ params }: PageProps<"/admin/inv
               <Field label="Fecha" name="spent_on" type="date" defaultValue={today()} required />
               <Field label="Detalle" name="note" maxLength={200} />
             </ActionForm>
-          </Block>
+          </Block>}
           <Block title="Datos del equipo"><ProductForm product={p} internal={a.internal} /></Block>
-          {!sold && <Block title="Dar de baja"><ActionForm action={removeProduct} submit="Dar de baja" variant="secondary" confirm="¿Dar de baja este equipo? Deja de verse en la web y de contar como stock."><input type="hidden" name="id" value={p.id} /></ActionForm></Block>}
+          {!sold && !offer && <Block title="Dar de baja"><ActionForm action={removeProduct} submit="Dar de baja" variant="secondary" confirm="¿Dar de baja este equipo? Deja de verse en la web y de contar como stock."><input type="hidden" name="id" value={p.id} /></ActionForm></Block>}
         </>
       )}
     </>

@@ -55,6 +55,18 @@ test("los filtros quedan en la URL y se pueden quitar", async ({ page }) => {
   await expect(page.locator('select[name="condicion"]')).toHaveValue("");
 });
 
+test("entrega inmediata y por encargo se distinguen con sus condiciones", async ({ page }) => {
+  await page.goto("/equipos?precioMax=1200");
+  await page.getByRole("navigation", { name: "Ver" }).getByRole("link", { name: "Por encargo" }).click();
+  await expect(page).toHaveURL(/precioMax=1200.*entrega=encargo/);
+  await expect(page.getByTestId("product-card")).toHaveCount(4);
+  await expect(page.getByText("Disponible por encargo")).toHaveCount(4);
+  await page.goto("/equipos?entrega=inmediata");
+  await expect(page.getByTestId("product-card")).toHaveCount(3);
+  await page.getByTestId("product-card").first().getByRole("link").first().click();
+  await expect(page.getByTestId("entrega")).toContainText("No necesita seña");
+});
+
 test("plan canje: valida, adapta preguntas, conserva el avance y no promete recepción", async ({ page }) => {
   await page.goto("/plan-canje?equipo=iphone-15-128gb-demo-2");
   await next(page);

@@ -14,6 +14,11 @@ export const CONDITIONS = ["nuevo", "usado"] as const;
 export type Condition = (typeof CONDITIONS)[number];
 export const CONDITION_LABEL: Record<Condition, string> = { nuevo: "Nuevo", usado: "Usado" };
 
+/** Entrega inmediata: la unidad ya es de Luzu. Por encargo: se trae para el cliente, con seña. */
+export const DELIVERIES = ["inmediata", "por-encargo"] as const;
+export type Delivery = (typeof DELIVERIES)[number];
+export const DELIVERY_LABEL: Record<Delivery, string> = { inmediata: "Entrega inmediata", "por-encargo": "Disponible por encargo" };
+
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "Slug inválido");
 
 /**
@@ -37,6 +42,7 @@ export const inventoryRecordSchema = z
     warranty: z.string().min(1).nullable(),
     description: z.string().nullable(),
     photos: z.array(z.strictObject({ src: z.string().min(1), alt: z.string().min(1) })),
+    delivery: z.enum(DELIVERIES),
     status: z.enum(INVENTORY_STATUSES),
     published: z.boolean(),
     featured: z.boolean(),
@@ -92,6 +98,7 @@ export function toPublicProduct(record: InventoryRecord): PublicProduct {
     warranty: record.warranty,
     description: record.description,
     photos: record.photos,
+    delivery: record.delivery,
     featured: record.featured,
     createdAt: record.createdAt,
     confirmedAt: record.confirmedAt,
@@ -148,12 +155,14 @@ export interface Selection {
   detail: string;
   priceUsd: number;
   photo: string | null;
+  delivery: Delivery;
 }
 export const toSelection = (p: PublicProduct): Selection => ({
   slug: p.slug,
   sku: p.sku,
   title: productTitle(p),
-  detail: [CONDITION_LABEL[p.condition], p.color.toLowerCase(), p.batteryPct !== null && `batería ${p.batteryPct}%`].filter(Boolean).join(", "),
+  detail: [CONDITION_LABEL[p.condition], p.color.toLowerCase(), p.batteryPct !== null && `batería ${p.batteryPct}%`, p.delivery === "por-encargo" && "por encargo"].filter(Boolean).join(", "),
   priceUsd: p.priceUsd,
   photo: p.photos[0]?.src ?? null,
+  delivery: p.delivery,
 });

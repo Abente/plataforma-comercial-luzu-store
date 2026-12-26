@@ -53,3 +53,13 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Avisos por cola (`outbox`) | Si n8n está caído no se pierde nada ni se frena al cliente |
 | Imágenes propias en 3D | No hay fotos autorizadas. Teléfonos genéricos, sin logo. Fuente en `tools/render/` |
 | Tipografía Host Grotesk local (licencia OFL) | Sin pedidos a terceros |
+
+## Abastecimiento
+Seis cosas distintas: **modelo** (`iphone-models.ts`), **unidad física** y **publicación** (`products`), **oferta de proveedor** (`supplier_offers`), **encargo** (`orders`) y **venta** (`sales`). Una publicación apunta a una unidad propia o a una oferta vigente.
+
+Recorrido de una lista: `supplier-list.ts` la lee por reglas y marca confianza y faltantes → `pricing.ts` sugiere precio → `match_import` compara con lo anterior → `opportunity.ts` puntúa → el propietario revisa → `apply_import` aplica todo junto, con copia para deshacer.
+
+- El contenido de una lista es dato no confiable: se lee con reglas, nunca se ejecuta ni se le pasa a un modelo.
+- **Mi criterio** (`buying_criteria`): el propietario explica por qué algo es buena oferta. Con condiciones, suma al puntaje. Sin condiciones queda guardado para el futuro asistente y el panel lo dice.
+- Preferencia y demanda van separadas: `supply_decisions` guarda lo que eligió; `supply_results`, lo que pasó. Lo no publicado no cuenta como falta de demanda.
+- No hay un modelo entrenado. Hacen falta decisiones y ventas reales, y probarlo sobre un período que no haya visto.

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import type { Business } from "@/domain/content";
 import { formatStorage } from "@/domain/iphone-models";
-import { CONDITION_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
+import { CONDITION_LABEL, DELIVERY_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
 import { buildContact } from "@/services/contact";
 import { productMessage } from "@/services/messages";
 import { Battery } from "./battery";
@@ -42,7 +42,7 @@ export function ProductCard({ product: p, business, origin, preload, headingLeve
         <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-4">
           <div>
             <p className="text-heading font-medium tabular-nums">{formatUsd(p.priceUsd)}</p>
-            <p className="text-sm font-medium text-leaf">Disponible</p>
+            <p className={`text-sm font-medium ${p.delivery === "inmediata" ? "text-leaf" : "text-soft"}`}>{DELIVERY_LABEL[p.delivery]}</p>
           </div>
           <ContactLink
             contact={buildContact(business, productMessage(p, origin))}

@@ -42,7 +42,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/clientes/[i
   const link = "inline-flex min-h-11 items-center font-medium text-luzu underline underline-offset-4";
   return (
     <>
-      <PanelTitle action={<div className="flex flex-wrap gap-3"><ButtonLink href={`/admin/reparaciones/nueva?cliente=${id}`} variant="secondary">Nueva reparación</ButtonLink><ButtonLink href={`/admin/ventas/nueva?cliente=${id}`}>Registrar venta</ButtonLink></div>}>{lead.name ?? "Sin nombre"}</PanelTitle>
+      <PanelTitle action={<div className="flex flex-wrap gap-3"><ButtonLink href={`/admin/reparaciones/nueva?cliente=${id}`} variant="secondary">Nueva reparación</ButtonLink><ButtonLink href={`/admin/encargos/nuevo?cliente=${id}`} variant="secondary">Nuevo encargo</ButtonLink><ButtonLink href={`/admin/ventas/nueva?cliente=${id}`}>Registrar venta</ButtonLink></div>}>{lead.name ?? "Sin nombre"}</PanelTitle>
       <div className="-mt-3 mb-7 flex flex-wrap items-center gap-x-5 gap-y-1">
         <Tag tone={lead.status === "venta-confirmada" ? "good" : "neutral"}>{LEAD_STATUS_LABEL[lead.status]}</Tag>
         {lead.instagram_username ? <a href={`https://ig.me/m/${lead.instagram_username}`} target="_blank" rel="noopener noreferrer" className={link}>@{lead.instagram_username}</a> : <span className="text-soft">Instagram no disponible</span>}

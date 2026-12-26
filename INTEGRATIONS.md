@@ -20,6 +20,7 @@
   "condition": "usado", "batteryPct": 90, "cosmetic": "Como nuevo", "repairHistory": null,
   "priceUsd": 0, "warranty": null, "description": null,
   "photos": [{ "src": "/img/equipos/lz-0001-1.webp", "alt": "iPhone 15 negro, dorso" }],
+  "delivery": "inmediata",
   "status": "disponible", "published": true, "featured": false,
   "createdAt": "2026-01-01T12:00:00Z", "confirmedAt": "2026-01-01T12:00:00Z"
 }]

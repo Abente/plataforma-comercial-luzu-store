@@ -5,7 +5,7 @@ export const PRODUCT_STATUS_LABEL = {
   disponible: "Disponible", reservado: "Reservado", vendido: "Vendido", "en-revision": "En revisión",
   "proximo-ingreso": "Próximo ingreso", "no-disponible": "No disponible",
 };
-export const ORIGIN_LABEL = { propio: "Stock propio", permuta: "Recibido en canje", proveedor: "De proveedor" };
+export const ORIGIN_LABEL = { propio: "Stock propio", permuta: "Recibido en canje", encargo: "Traído por encargo", proveedor: "Oferta de proveedor" };
 
 export const LEAD_STATUS_LABEL = {
   nuevo: "Nuevo", "pendiente-respuesta": "Pendiente de respuesta", "en-asesoramiento": "En asesoramiento", cotizado: "Cotizado",

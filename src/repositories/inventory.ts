@@ -13,7 +13,7 @@ const SOURCES: Record<typeof env.inventorySource, InventorySource> = {
     asPublic(async (tx) => {
       const rows = await tx`
         select id, sku, slug, model_id as "modelId", storage_gb as "storageGb", color, condition, battery_pct as "batteryPct", cosmetic,
-          repair_history as "repairHistory", price_usd as "priceUsd", warranty, description, photos, status, published, featured,
+          repair_history as "repairHistory", price_usd as "priceUsd", warranty, description, photos, delivery, status, published, featured,
           created_at as "createdAt", confirmed_at as "confirmedAt"
         from public.products`;
       return rows.map((r) => ({ ...r, createdAt: r.createdAt.toISOString(), confirmedAt: r.confirmedAt.toISOString() }));

@@ -27,7 +27,7 @@ const TRUST = [
 const PATHS = [
   {
     title: "Quiero comprar un iPhone",
-    text: "Mirá lo que hay disponible hoy, o respondé siete preguntas y te mostramos cuáles te convienen.",
+    text: "Mirá los de entrega inmediata y los que traemos por encargo, o respondé siete preguntas y te mostramos cuáles te convienen.",
     href: "/equipos",
     action: "Ver equipos",
     extra: { href: "/asesor", label: "Encontrar mi iPhone ideal" },

@@ -10,10 +10,10 @@ npx playwright test --project=panel   # solo una: levanta únicamente su servido
 - **Unitarias:** publicación y vencimiento de stock, rechazo de datos internos, duplicados, filtros, asesor, reglas condicionales de formularios, mensajes, enlaces y bloqueo de demo en producción.
 - **E2E con demo** (412, 820 y 1440 px): todas las páginas públicas con axe (WCAG 2.2 AA), sin desborde, errores de consola ni violaciones de CSP; catálogo, filtros, los tres formularios, corte de conexión, contacto y teclado.
 - **E2E del panel** (celular, base real descartable): un día completo. Cargar un equipo con foto y costos, publicarlo, cotizar un canje, pedir y confirmar un turno, vender con canje, verificar ganancia y capital, seguir una reparación. Además permisos del vendedor, enlaces privados, firmas de las integraciones y accesibilidad de todas las pantallas.
-- **Base:** 100 comprobaciones de permisos, turnos, ventas, canjes, anulaciones e indicadores.
+- **Base:** 152 comprobaciones de permisos, turnos, ventas, canjes, anulaciones, indicadores, listas, ofertas y encargos.
 - **E2E en modo producción:** nada ficticio visible, 404 en fichas inexistentes y `/admin`, robots, sitemap, cabeceras.
 
-Última corrida completa, 26/12/2026: 43 unitarias, 100 de base y 99 en navegador, todas en verde.
+Última corrida completa, 26/12/2026: 71 unitarias, 152 de base y 104 en navegador, todas en verde.
 
 ## Lighthouse
 Móvil simulado, servidor local, build de demostración, 26/12/2026:

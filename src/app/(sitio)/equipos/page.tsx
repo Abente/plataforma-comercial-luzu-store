@@ -5,15 +5,15 @@ import { CompareTray } from "@/components/commerce/compare";
 import { EmptyStock } from "@/components/commerce/empty-stock";
 import { ProductCard } from "@/components/commerce/product-card";
 import { PageIntro } from "@/components/layout/page-intro";
-import { applyFilters, countActiveFilters, NEED_LABEL, NEEDS, parseFilters, SORT_LABEL, SORTS } from "@/domain/catalog-filters";
+import { applyFilters, countActiveFilters, NEED_LABEL, NEEDS, parseFilters, SORT_LABEL, SORTS, type CatalogFilters } from "@/domain/catalog-filters";
 import { formatStorage, IPHONE_MODELS } from "@/domain/iphone-models";
 import { CONDITION_LABEL, CONDITIONS, formatUsd, type PublicProduct } from "@/domain/product";
 import { getBusiness } from "@/repositories/content";
 import { getPublicProducts } from "@/services/catalog";
 
 export const metadata: Metadata = {
-  title: "iPhone disponibles, nuevos y usados",
-  description: "Equipos con disponibilidad confirmada: precio en dólares, estado de batería, estética y garantía de cada iPhone.",
+  title: "iPhone nuevos y usados",
+  description: "Equipos con entrega inmediata y por encargo: precio en dólares, estado de batería, estética y garantía de cada iPhone.",
   alternates: { canonical: "/equipos" },
 };
 
@@ -29,12 +29,18 @@ function buildFields(products: PublicProduct[]): FilterField[] {
     { name: "uso", label: "Lo que más usás", any: "Todo", options: NEEDS.map((n) => ({ value: n, label: NEED_LABEL[n] })) },
     { name: "generacion", label: "Generación", any: "Todas", options: [...new Set(models.map((m) => m.generation))].map((g) => ({ value: g, label: g })) },
     { name: "modelo", label: "Modelo", any: "Todos", options: models.map((m) => ({ value: m.id, label: m.name })) },
+    { name: "entrega", label: "Entrega", any: "Cualquiera", options: [{ value: "inmediata", label: "Inmediata" }, { value: "encargo", label: "Por encargo" }] },
     { name: "condicion", label: "Condición", any: "Nuevo y usado", options: CONDITIONS.map((c) => ({ value: c, label: CONDITION_LABEL[c] })) },
     { name: "capacidad", label: "Capacidad", any: "Todas", options: storages.map((s) => ({ value: String(s), label: formatStorage(s) })) },
     { name: "bateriaMin", label: "Batería", any: "Cualquiera", options: [80, 85, 90, 95].map((b) => ({ value: String(b), label: `${b}% o más` })) },
     { name: "orden", label: "Orden", options: SORTS.map((s) => ({ value: s, label: SORT_LABEL[s] })) },
   ];
 }
+
+const QUICK: [string, Partial<Record<keyof CatalogFilters, string>>][] = [
+  ["Todos los equipos", {}], ["Entrega inmediata", { entrega: "inmediata" }], ["Por encargo", { entrega: "encargo" }],
+  ["Oportunidades destacadas", { destacados: "si" }], ["Nuevos", { condicion: "nuevo" }], ["Usados", { condicion: "usado" }],
+];
 
 export default async function CatalogPage({ searchParams }: PageProps<"/equipos">) {
   const [all, business, params] = await Promise.all([getPublicProducts(), getBusiness(), searchParams]);
@@ -43,9 +49,9 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
 
   return (
     <>
-      <PageIntro title="Equipos disponibles">
+      <PageIntro title="Equipos">
         <p>
-          Lo que ves acá tiene disponibilidad confirmada. ¿No sabés cuál elegir?{" "}
+          Los de entrega inmediata te los llevás sin seña, con cita previa. Los de por encargo los traemos para vos: primero confirmamos que estén y después se señan. ¿No sabés cuál elegir?{" "}
           <Link href="/asesor" className="font-medium text-luzu underline underline-offset-4">Te ayudamos a encontrarlo</Link>.
         </p>
       </PageIntro>
@@ -54,6 +60,16 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
           <EmptyStock business={business} />
         ) : (
           <>
+            <nav aria-label="Ver" className="mb-6 flex flex-wrap gap-2">
+              {QUICK.filter(([, q]) => applyFilters(all, parseFilters(q)).length > 0).map(([label, q]) => {
+                const keys = ["entrega", "destacados", "condicion"] as const;
+                const active = keys.every((k) => (filters[k] ?? undefined) === q[k]);
+                // Cambia solo el grupo: el presupuesto y el canje que ya cargó el cliente se conservan.
+                const rest = Object.entries(filters).filter(([k, v]) => v !== undefined && !(k === "orden" && v === "novedades") && !keys.some((x) => x === k)).map(([k, v]) => [k, String(v)]);
+                const query = new URLSearchParams([...rest, ...Object.entries(q)] as [string, string][]).toString();
+                return <Link key={label} href={query ? `/equipos?${query}` : "/equipos"} scroll={false} aria-current={active || undefined} className="inline-flex min-h-11 items-center rounded-full border border-field px-4 font-medium aria-[current=true]:border-luzu aria-[current=true]:bg-luzu aria-[current=true]:text-white">{label}</Link>;
+              })}
+            </nav>
             <CatalogFilterBar fields={buildFields(all)} values={filters} activeCount={countActiveFilters(filters)} />
             {filters.toma && (
               <p className="mt-6 rounded-control bg-tint p-4">

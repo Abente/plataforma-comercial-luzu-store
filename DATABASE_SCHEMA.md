@@ -20,6 +20,18 @@
 | `profiles`, `audit_log` | Usuarios y auditoría | Admin |
 | esquema `private` | Contraseñas, sesiones, límites de envío, cola de avisos | Solo por funciones |
 
+Abastecimiento (`20261227100000_abastecimiento.sql`):
+
+| Tabla | Qué guarda | Quién la ve |
+|---|---|---|
+| `suppliers`, `supplier_imports`, `import_items` | Proveedores con su perfil de lectura, listas originales y filas interpretadas | Solo admin |
+| `supplier_offers`, `offer_costs` | Ofertas con vigencia e historial de costos | Solo admin |
+| `price_rules`, `supply_settings`, `buying_criteria`, `supply_decisions` | Reglas de precio, pesos, criterio explicado y decisiones | Solo admin |
+| `orders`, `order_history` | Encargos, seña, saldo y pasos | Equipo; se escriben solo por función |
+| `order_internal` | Proveedor y costo del encargo | Solo admin |
+
+`products.origin` suma `encargo` (traído para un cliente, nunca publicable). `products.delivery` se calcula y es lo único que ve el público.
+
 ## Garantías que da la base, no la web
 - Un turno no se superpone con otro pendiente o confirmado.
 - Una venta exige equipo sin vender y comprobante. `vendido` y `venta-confirmada` no se pueden poner a mano.

@@ -16,6 +16,10 @@ Falta: conectarlos a cuentas reales, sincronizar con Google Calendar, Google She
 
 **Aceptación:** una sincronización fallida no publica equipos vencidos; ninguna cotización sale sin tabla vigente; un clic nunca se registra como venta.
 
+### Abastecimiento por listas
+Hecho en desarrollo: importador de texto, TXT, CSV y XLSX, estrellas, revisión, vigencia, deshacer, precios por reglas, oportunidades por reglas, criterio explicado, encargos con seña y tablero.
+Falta (tercera prioridad): PDF y capturas con OCR, modelo de recomendación entrenado, canales de mensajería, automatización avanzada.
+
 ## Fase 4: inteligencia comercial
 Asesoramiento con modelo de lenguaje, clasificación, seguimientos con consentimiento y baja. Incluye la auditoría histórica del anexo de LUZU_CONTEXT.md, que requiere una exportación autorizada de conversaciones.
 

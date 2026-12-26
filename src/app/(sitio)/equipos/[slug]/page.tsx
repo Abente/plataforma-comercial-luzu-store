@@ -7,11 +7,12 @@ import { ContactLink } from "@/components/commerce/contact-link";
 import { ProductPhoto } from "@/components/commerce/product-photo";
 import { SelectLink } from "@/components/commerce/select-link";
 import { ShareButton } from "@/components/commerce/share-button";
+import { ViewItem } from "@/components/commerce/view-item";
 import { buttonClass } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
 import { formatStorage, getModel } from "@/domain/iphone-models";
-import { CONDITION_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
+import { CONDITION_LABEL, DELIVERY_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
 import { getBusiness } from "@/repositories/content";
 import { getProductBySlug, getPublicProducts } from "@/services/catalog";
 import { buildContact } from "@/services/contact";
@@ -50,6 +51,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
   const model = getModel(product.modelId);
   const contact = buildContact(business, productMessage(product, "ficha"));
   const selection = toSelection(product);
+  const toOrder = product.delivery === "por-encargo";
   const isUsed = product.condition === "usado";
   const specs: [string, React.ReactNode][] = [
     ["Condición", CONDITION_LABEL[product.condition]],
@@ -80,7 +82,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
             price: product.priceUsd,
             priceCurrency: "USD",
             itemCondition: `https://schema.org/${isUsed ? "UsedCondition" : "NewCondition"}`,
-            availability: "https://schema.org/InStock",
+            availability: `https://schema.org/${toOrder ? "BackOrder" : "InStock"}`,
             seller: { "@type": "Organization", name: business.name },
           },
         }}
@@ -94,6 +96,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
           ],
         }}
       />
+      <ViewItem sku={product.sku} />
       <article className="shell pb-32 pt-8 lg:pb-28">
         <nav aria-label="Ruta de navegación">
           <Link href="/equipos" className="inline-flex min-h-11 items-center text-luzu underline underline-offset-4">Todos los equipos</Link>
@@ -110,16 +113,29 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
             </h1>
             <p className="mt-5 text-[2rem] font-medium leading-none tabular-nums">{formatUsd(product.priceUsd)}</p>
             <p className="mt-3 text-soft">
-              <span className="font-medium text-leaf">Disponible</span>, confirmado el {updated}. También podés pagar en pesos.
+              <span className="font-medium text-leaf">{DELIVERY_LABEL[product.delivery]}</span>, {toOrder ? "actualizado" : "confirmado"} el {updated}. También podés pagar en pesos.
             </p>
+            <div className="mt-5 rounded-control bg-mist p-4" data-testid="entrega">
+              {toOrder ? (
+                <>
+                  <p className="font-medium">Cómo es un encargo</p>
+                  <ol className="mt-1.5 list-decimal space-y-1 pl-5">
+                    <li>Nos escribís y confirmamos que el equipo siga disponible.</li>
+                    <li>Con eso confirmado, lo encargás con una seña.</li>
+                    <li>Si la seña se acredita a la mañana, suele llegar esa tarde. Si se acredita a la tarde, al día siguiente.</li>
+                  </ol>
+                  <p className="mt-2 text-sm text-soft">Es un plazo estimado: te confirmamos la fecha antes de que señes.</p>
+                </>
+              ) : <p>No necesita seña. Coordinamos un día, lo ves en persona y te lo llevás.</p>}
+            </div>
             {product.description && <p className="mt-5">{product.description}</p>}
             <ContactLink contact={contact} select={selection} className={buttonClass("primary", "mt-7 w-full max-lg:hidden")}>Consultar por este equipo</ContactLink>
-            <SelectLink select={selection} href={`/agendar?equipo=${product.slug}&motivo=compra`} variant="secondary" className="mt-3 w-full max-lg:mt-6">Agendar para verlo</SelectLink>
+            {!toOrder && <SelectLink select={selection} href={`/agendar?equipo=${product.slug}&motivo=compra`} variant="secondary" className="mt-3 w-full max-lg:mt-6">Agendar para verlo</SelectLink>}
             <div className="mt-2 flex flex-wrap items-center gap-x-6">
               <ShareButton title={productTitle(product)} text={summary(product)} sku={product.sku} />
               <CompareToggle slug={product.slug} title={productTitle(product)} />
             </div>
-            <p className="mt-4 text-sm text-soft">Consultar o agendar no reserva el equipo. Confirmamos la disponibilidad cuando hablamos con vos.</p>
+            <p className="mt-4 text-sm text-soft">{toOrder ? "Consultar no reserva el equipo ni te compromete." : "Consultar o agendar no reserva el equipo."} Confirmamos la disponibilidad cuando hablamos con vos.</p>
             <dl className="mt-8 border-t border-line">
               {specs.map(([term, value]) => (
                 <div key={term} className="grid grid-cols-[9.5rem_1fr] gap-4 border-b border-line py-3.5">

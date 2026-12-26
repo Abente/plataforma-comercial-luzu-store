@@ -20,7 +20,9 @@ export const generalMessage = (origin: string) =>
 export function productMessage(p: PublicProduct, origin: string): string {
   return (
     `Hola Luzu! Estoy interesado en el ${p.modelName}, ${formatStorage(p.storageGb)}, ` +
-    `${CONDITION_LABEL[p.condition].toLowerCase()}. Quería consultar disponibilidad y coordinar la compra.` +
+    (p.delivery === "por-encargo"
+      ? `${CONDITION_LABEL[p.condition].toLowerCase()}, por encargo. Quería confirmar disponibilidad, seña y entrega.`
+      : `${CONDITION_LABEL[p.condition].toLowerCase()}. Quería consultar disponibilidad y coordinar la compra.`) +
     `\n\nRef: ${p.sku} · web-${origin}`
   );
 }

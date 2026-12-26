@@ -12,12 +12,12 @@ export const metadata = { title: "Registrar venta" };
 
 export default async function NewSalePage({ searchParams }: PageProps<"/admin/ventas/nueva">) {
   const p = await searchParams;
-  const { products, leads, admin } = await panel(async (tx, user) => ({ admin: user.role === "admin", products: await listProducts(tx, false, {}), leads: await leadOptions(tx) }));
+  const { products, leads, admin } = await panel(async (tx, user) => ({ admin: user.role === "admin", products: (await listProducts(tx, false, {})).filter((x) => x.origin !== "proveedor"), leads: await leadOptions(tx) }));
   const chosen = products.find((x) => x.id === one(p.equipo));
   return (
     <>
       <PanelTitle>Registrar venta</PanelTitle>
-      <p className="mb-6 max-w-2xl text-soft">Cargala cuando el pago esté acreditado. Una consulta, una seña o una visita no son una venta.</p>
+      <p className="mb-6 max-w-2xl text-soft">Cargala cuando el pago esté acreditado. Una consulta, una seña o una visita no son una venta. Si es un encargo, el precio es el total: incluye la seña.</p>
       <ActionForm action={registerSale} submit="Registrar venta" className="grid max-w-3xl grid-cols-2 gap-4">
         <Select label="Equipo" name="product_id" defaultValue={chosen?.id ?? ""} empty="Elegí" required className="col-span-2">
           {products.map((x) => <option key={x.id} value={x.id}>{deviceName(x.model_id, x.storage_gb)}, {x.color} ({x.sku}). {x.price_usd ? formatUsd(x.price_usd) : "Sin precio"}. {PRODUCT_STATUS_LABEL[x.status]}</option>)}

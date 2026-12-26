@@ -49,9 +49,7 @@ select public.void_sale((select id from public.sales where price_usd = 380), 'er
 select public.void_sale((select id from public.sales where trade_in_usd = 300), 'error de carga');
 select t.ok((select (m ->> 'salesRevenue')::numeric = 0 and (m ->> 'capital')::numeric = 650 from public.metrics(private.today(), private.today()) m), 'anular devuelve la contabilidad a su estado anterior');
 select t.ok((select status from public.leads where id = '30000000-0000-0000-0000-000000000001') = 'en-asesoramiento', 'anular quita la venta confirmada');
--- Proveedor: al venderse cuenta su costo, pero nunca fue capital
-select public.register_sale('{"product_id":"20000000-0000-0000-0000-000000000002","price":900,"payment":"usd","evidence":"recibo 3"}') \g /dev/null
-select t.ok((select (m ->> 'salesCost')::numeric = 800 and (m ->> 'capital')::numeric = 650 from public.metrics(private.today(), private.today()) m), 'vender un equipo de proveedor no toca el capital propio');
+select t.denied($$select public.register_sale('{"product_id":"20000000-0000-0000-0000-000000000002","price":900,"payment":"usd","evidence":"recibo 3"}')$$, 'P0001', 'una oferta de proveedor no se vende como si fuera una unidad propia');
 select t.denied($$update public.profiles set active = false where id = '00000000-0000-0000-0000-00000000000a'$$, 'P0001', 'no se puede quedar sin administradores');
 
 -- Eliminación de datos personales

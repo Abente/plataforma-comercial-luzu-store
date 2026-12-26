@@ -24,7 +24,7 @@ export const intentCounts = async (tx: Tx, { from, to }: Range) =>
     (select count(*) from public.sales where voided_at is null and sold_on between ${from} and ${to}) as sales`)[0]!;
 
 export const staleProducts = (tx: Tx) => tx<ProductRow[]>`select p.*, null as cost, null as acquired_on from public.products p, public.business_settings b
-  where p.deleted_at is null and p.published and p.status = 'disponible' and p.confirmed_at < now() - make_interval(hours => b.stock_max_age_hours) order by p.confirmed_at`;
+  where p.deleted_at is null and p.published and p.status = 'disponible' and p.origin <> 'proveedor' and p.confirmed_at < now() - make_interval(hours => b.stock_max_age_hours) order by p.confirmed_at`;
 
 // ---------- Inventario ----------
 export interface ProductRow {
@@ -156,7 +156,7 @@ export const getRequest = async (tx: Tx, id: string) => (await tx<RequestRow[]>`
 // ---------- Configuración ----------
 export interface Settings {
   name: string; instagram: string; whatsapp: string | null; area: string | null; locality: string | null; address: string | null; maps_url: string | null;
-  stock_max_age_hours: number; auto_quote: boolean; trade_battery_min: number | null;
+  order_cutoff: string | null; order_weekdays: number[]; stock_max_age_hours: number; auto_quote: boolean; trade_battery_min: number | null;
 }
 export const getSettings = async (tx: Tx) => ({
   settings: (await tx<Settings[]>`select * from public.business_settings`)[0]!,

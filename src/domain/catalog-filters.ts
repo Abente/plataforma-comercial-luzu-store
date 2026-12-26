@@ -1,6 +1,6 @@
 import { z } from "./zod";
 import { getModel } from "./iphone-models";
-import { CONDITIONS, type PublicProduct } from "./product";
+import { CONDITIONS, type Delivery, type PublicProduct } from "./product";
 
 export const NEEDS = ["zoom", "pantalla-grande", "espacio", "bateria"] as const;
 export type Need = (typeof NEEDS)[number];
@@ -18,12 +18,16 @@ const MEETS: Record<Need, (p: PublicProduct) => boolean> = {
   bateria: (p) => p.batteryPct === null || p.batteryPct >= 90,
 };
 
-export const SORTS = ["novedades", "precio-asc", "precio-desc"] as const;
+export const SORTS = ["novedades", "relevancia", "precio-asc", "precio-desc", "bateria", "condicion", "entrega"] as const;
 export type Sort = (typeof SORTS)[number];
 export const SORT_LABEL: Record<Sort, string> = {
   novedades: "Más recientes",
   "precio-asc": "Menor precio",
+  relevancia: "Recomendados",
   "precio-desc": "Mayor precio",
+  bateria: "Mejor batería",
+  condicion: "Nuevos primero",
+  entrega: "Entrega inmediata primero",
 };
 
 const optionalInt = z.coerce.number().int().positive().optional().catch(undefined);
@@ -36,6 +40,9 @@ export const catalogFiltersSchema = z.object({
   capacidad: optionalInt,
   precioMax: optionalInt,
   bateriaMin: optionalInt,
+  entrega: z.enum(["inmediata", "encargo"]).optional().catch(undefined),
+  /** Oportunidades destacadas por Luzu. */
+  destacados: z.literal("si").optional().catch(undefined),
   uso: z.enum(NEEDS).optional().catch(undefined),
   /** Valor estimado del equipo que entrega el cliente. Viene de su cotización preliminar. */
   toma: optionalInt,
@@ -52,6 +59,12 @@ export function parseFilters(params: Record<string, string | string[] | undefine
   return catalogFiltersSchema.parse(flat);
 }
 
+const DELIVERY: Record<"inmediata" | "encargo", Delivery> = { inmediata: "inmediata", encargo: "por-encargo" };
+const ready = (p: PublicProduct) => (p.delivery === "inmediata" ? 1 : 0);
+/** Un nuevo cuenta como batería completa. */
+const RANK: Partial<Record<Sort, (p: PublicProduct) => number>> = {
+  relevancia: (p) => (p.featured ? 2 : 0) + ready(p), bateria: (p) => p.batteryPct ?? 100, condicion: (p) => (p.condition === "nuevo" ? 1 : 0), entrega: ready,
+};
 const byNewest = (a: PublicProduct, b: PublicProduct) => b.createdAt.localeCompare(a.createdAt);
 
 export function applyFilters(products: PublicProduct[], f: CatalogFilters): PublicProduct[] {
@@ -61,6 +74,8 @@ export function applyFilters(products: PublicProduct[], f: CatalogFilters): Publ
         (!f.generacion || p.generation === f.generacion) &&
         (!f.modelo || p.modelId === f.modelo) &&
         (!f.condicion || p.condition === f.condicion) &&
+        (!f.entrega || p.delivery === DELIVERY[f.entrega]) &&
+        (!f.destacados || p.featured) &&
         (!f.capacidad || p.storageGb === f.capacidad) &&
         (!f.precioMax || p.priceUsd <= f.precioMax) &&
         (!f.aporte || p.priceUsd <= f.aporte + (f.toma ?? 0)) &&
@@ -71,7 +86,8 @@ export function applyFilters(products: PublicProduct[], f: CatalogFilters): Publ
     .sort((a, b) => {
       if (f.orden === "precio-asc") return a.priceUsd - b.priceUsd || byNewest(a, b);
       if (f.orden === "precio-desc") return b.priceUsd - a.priceUsd || byNewest(a, b);
-      return byNewest(a, b);
+      const rank = RANK[f.orden];
+      return (rank ? rank(b) - rank(a) : 0) || byNewest(a, b);
     });
 }
 

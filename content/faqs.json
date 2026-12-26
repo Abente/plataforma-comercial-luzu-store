@@ -3,7 +3,19 @@
     "id": "como-comprar",
     "topic": "Compra",
     "question": "¿Cómo compro un equipo?",
-    "answer": "Elegís el equipo en el catálogo y nos escribís desde su ficha. Confirmamos que siga disponible, te respondemos lo que necesites y coordinamos un día y horario para que lo veas en persona."
+    "answer": "Elegís el equipo en el catálogo y nos escribís desde su ficha. Si es de entrega inmediata, coordinamos un día para que lo veas y te lo lleves. Si es por encargo, confirmamos que esté disponible y lo pedimos con una seña."
+  },
+  {
+    "id": "encargo",
+    "topic": "Compra",
+    "question": "¿Qué diferencia hay entre entrega inmediata y por encargo?",
+    "answer": "Los de entrega inmediata ya los tenemos y no llevan seña. Los de por encargo los traemos para vos: primero confirmamos que estén disponibles y después se piden con una seña."
+  },
+  {
+    "id": "plazo-encargo",
+    "topic": "Compra",
+    "question": "¿Cuánto tarda un equipo por encargo?",
+    "answer": "Si la seña se acredita a la mañana, suele llegar esa misma tarde. Si se acredita a la tarde, al día siguiente. Es un plazo estimado y te confirmamos la fecha antes de que señes."
   },
   {
     "id": "reserva",

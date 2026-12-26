@@ -53,11 +53,12 @@ function derive(m: RawMetrics) {
   };
 }
 
+export const relative = (x: number | null, y: number | null): Kpi["delta"] =>
+  ({ kind: "relativa", value: x === null || y === null || y === 0 ? null : ((x - y) / Math.abs(y)) * 100 });
+
 export function buildKpis(now: RawMetrics, before: RawMetrics, range: Range): Kpi[] {
   const a = derive(now);
   const b = derive(before);
-  const relative = (x: number | null, y: number | null): Kpi["delta"] =>
-    ({ kind: "relativa", value: x === null || y === null || y === 0 ? null : ((x - y) / Math.abs(y)) * 100 });
   const points = (x: number | null, y: number | null): Kpi["delta"] =>
     ({ kind: "puntos", value: x === null || y === null ? null : x - y });
   const q = `?desde=${range.from}&hasta=${range.to}`;

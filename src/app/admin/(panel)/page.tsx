@@ -4,7 +4,10 @@ import { dayOf, formatDay, formatLongDay, formatTime, today } from "@/domain/dat
 import { buildKpis, formatDelta, formatKpi, PERIOD_LABEL, periodRanges, PERIODS, type Kpi } from "@/domain/metrics";
 import { APPOINTMENT_REASON_LABEL, REPAIR_STATUS_LABEL, SERVICE_LABEL } from "@/domain/operations";
 import { intentCounts, listLeads, listRepairs, metrics, openAppointments, pendingQuotes, staleProducts } from "@/repositories/panel";
+import { supplyFlow, supplyNow } from "@/repositories/supply";
 import { panel } from "@/services/panel";
+import { isOpportunity, reviewOffers } from "@/services/supply";
+import { SupplyBlock } from "./supply-block";
 
 export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
   const { periodo } = await searchParams;
@@ -19,6 +22,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
     repairs: await listRepairs(tx, {}),
     stale: await staleProducts(tx),
     kpis: user.role === "admin" ? buildKpis(await metrics(tx, ranges.current), await metrics(tx, ranges.previous), ranges.current) : null,
+    supply: user.role === "admin" ? {
+      now: await supplyNow(tx), current: await supplyFlow(tx, ranges.current), previous: await supplyFlow(tx, ranges.previous),
+      opportunities: (await reviewOffers(tx)).filter((o) => o.live && !o.published && isOpportunity(o.score)).length,
+    } : null,
     funnel: await intentCounts(tx, ranges.current),
   }));
   const visits = d.visits.filter((v) => v.status === "pendiente" || dayOf(v.starts) <= now);
@@ -85,6 +92,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/admin">) {
           </ul>
         </Block>
       )}
+      {d.supply && <SupplyBlock {...d.supply} />}
       <Block title="Interés, conversaciones y ventas">
         <dl className="grid grid-cols-3 gap-4 sm:max-w-2xl">
           {([["Clics de contacto", d.funnel.clicks], ["Conversaciones iniciadas", d.funnel.conversations], ["Ventas confirmadas", d.funnel.sales]] as const).map(([label, n]) => <div key={label}><dt className="text-sm text-soft">{label}</dt><dd className="text-2xl font-semibold tabular-nums">{n}</dd></div>)}

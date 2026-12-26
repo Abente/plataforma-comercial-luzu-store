@@ -8,7 +8,7 @@ import { PageIntro } from "@/components/layout/page-intro";
 import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { bestFor, MAX_COMPARE } from "@/domain/compare";
 import { formatStorage, getModel } from "@/domain/iphone-models";
-import { CONDITION_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
+import { CONDITION_LABEL, DELIVERY_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
 import { USE_LABEL, USES } from "@/domain/requests";
 import { getBusiness } from "@/repositories/content";
 import { getPublicProducts } from "@/services/catalog";
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
 
 const ROWS: [string, (p: PublicProduct) => ReactNode][] = [
   ["Precio", (p) => <span className="text-lg font-medium tabular-nums">{formatUsd(p.priceUsd)}</span>],
+  ["Entrega", (p) => DELIVERY_LABEL[p.delivery]],
   ["Condición", (p) => CONDITION_LABEL[p.condition]],
   ["Batería", (p) => (p.batteryPct === null ? "Sin uso" : <Battery pct={p.batteryPct} label="" />)],
   ["Estado estético", (p) => (p.condition === "nuevo" ? "Nuevo" : (p.cosmetic ?? "Consultanos"))],

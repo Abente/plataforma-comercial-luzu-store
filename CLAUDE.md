@@ -28,6 +28,7 @@ LUZU_CONTEXT.md y BUSINESS_RULES_PENDIENTES.md no se versionan: el repositorio e
 - `src/app/(sitio)/`: web pública. `src/app/admin/`: panel. Toda lectura del panel pasa por `panel()` y toda escritura por `staffAction()`: exigen sesión y rol.
 - La base se consulta solo con `asPublic`, `asAccess` o `asStaff` (`src/repositories/db.ts`). Un cambio de esquema va en una migración nueva, con su prueba en `tests/db/`.
 - Sin `DATABASE_URL` la web tiene que seguir funcionando y no puede afirmar que guardó algo.
+- Abastecimiento: propio = entrega inmediata sin seña; proveedor = por encargo con seña. Nunca mezclarlos ni sumar ofertas al capital. No importar `domain/orders`, `pricing`, `opportunity` ni `supplier-list` desde componentes de cliente: llegarían al navegador.
 - Todo inventario público pasa por `getPublicProducts()`; todo contacto saliente, por `buildContact()` + `<ContactLink>`.
 - Colores, tipografía y radios: tokens en `src/app/globals.css`. No usar hex sueltos.
 
