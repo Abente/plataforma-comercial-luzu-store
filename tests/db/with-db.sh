@@ -11,7 +11,8 @@ AS=()
 # Postgres se niega a correr como root.
 if [ "$(id -u)" = 0 ]; then chown postgres "$DIR"; AS=(runuser -u postgres --); fi
 trap '"${AS[@]}" "$BIN/pg_ctl" -D "$DIR/data" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$DIR"' EXIT
-trap 'exit 143' TERM INT
+CHILD=
+trap '[ -z "$CHILD" ] || kill "$CHILD" 2>/dev/null; exit 143' TERM INT
 "${AS[@]}" "$BIN/initdb" -D "$DIR/data" -U postgres -A trust -E UTF8 --locale=C >/dev/null
 "${AS[@]}" "$BIN/pg_ctl" -D "$DIR/data" -l "$DIR/log" -w -o "-k $DIR -p $PORT -c listen_addresses=127.0.0.1" start >/dev/null
 # Como en Supabase, quien aplica las migraciones y se conecta no es superusuario.
@@ -20,4 +21,5 @@ $PSQL "postgres://postgres@127.0.0.1:$PORT/postgres" <tests/db/supabase-stub.sql
 export DATABASE_URL="postgres://luzu_app@127.0.0.1:$PORT/postgres"
 for f in supabase/migrations/*.sql; do $PSQL "$DATABASE_URL" --single-transaction <"$f"; done
 "$@" &
-wait $!
+CHILD=$!
+wait "$CHILD"
