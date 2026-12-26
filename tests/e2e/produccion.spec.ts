@@ -27,6 +27,8 @@ test("lo que llega al navegador no contiene datos internos ni ficticios", () => 
   expect(hits).toBe("");
 });
 
-test("no hay ruta administrativa expuesta", async ({ request }) => {
-  expect((await request.get("/admin")).status()).toBe(404);
+test("sin base conectada no existen ni el panel ni las integraciones", async ({ request }) => {
+  for (const path of ["/admin", "/admin/ingresar", "/admin/ventas", "/admin/exportar/clientes", "/api/tareas/avisos", "/api/webhooks/whatsapp"]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
 });

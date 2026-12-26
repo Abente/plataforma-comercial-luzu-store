@@ -5,7 +5,7 @@ import { ContactLink } from "@/components/commerce/contact-link";
 import type { ContactTarget } from "@/services/contact";
 
 /** En móvil se oculta donde taparía otra acción: la barra de la ficha y los formularios. */
-const HIDDEN_ON_MOBILE = /^\/(equipos\/.+|plan-canje|servicio-tecnico|asesor)/;
+const HIDDEN_ON_MOBILE = /^\/(equipos\/.+|plan-canje|servicio-tecnico|asesor|agendar|comparar|turno|reparacion)/;
 
 export function FloatingContact({ contact }: { contact: ContactTarget }) {
   const hidden = HIDDEN_ON_MOBILE.test(usePathname());

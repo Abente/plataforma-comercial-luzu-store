@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { customer } from "@/components/commerce/visit";
 import type { DefaultValues, FieldValues, UseFormReturn } from "react-hook-form";
 
 /**
@@ -19,6 +20,10 @@ export function useDraft<T extends FieldValues, O>(
   useEffect(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) ?? "null") as { values: T; step: number } | null;
+      const known = customer.get();
+      for (const field of ["name", "phone", "instagram"] as const) {
+        if (known?.[field] && field in form.getValues()) form.setValue(field as never, known[field] as never);
+      }
       if (saved) {
         form.reset({ ...form.getValues(), ...saved.values, ...overrides } as DefaultValues<T>);
         setStep(saved.step);

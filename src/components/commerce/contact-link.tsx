@@ -2,7 +2,9 @@
 
 import { useState, type ReactNode } from "react";
 import { InstagramIcon, WhatsappIcon } from "@/components/ui/brand-icons";
-import type { ContactTarget } from "@/services/contact";
+import type { Selection } from "@/domain/product";
+import { contactOrigin, withSelection, type ContactTarget } from "@/services/contact";
+import { selectedProduct, track } from "./visit";
 
 interface Props {
   contact: ContactTarget;
@@ -10,10 +12,13 @@ interface Props {
   children: ReactNode;
   /** Nombre accesible cuando el contenido visible es solo un ícono. */
   label?: string;
+  /** Equipo por el que consulta: queda elegido para el resto de la visita. */
+  select?: Selection;
 }
 
-/** Todo contacto saliente pasa por acá: es el punto donde se conectará la medición (Fase 3). */
-export function ContactLink({ contact, className, children, label }: Props) {
+/** Todo contacto saliente pasa por acá: suma el equipo elegido y registra el clic. */
+export function ContactLink({ contact: base, className, children, label, select }: Props) {
+  const contact = withSelection(base, selectedProduct.use());
   const [copied, setCopied] = useState(false);
   const isWhatsapp = contact.channel === "whatsapp";
   const Icon = isWhatsapp ? WhatsappIcon : InstagramIcon;
@@ -34,7 +39,11 @@ export function ContactLink({ contact, className, children, label }: Props) {
         rel="noopener noreferrer"
         className={className}
         aria-label={label}
-        onClick={isWhatsapp ? undefined : copy}
+        onClick={() => {
+          if (!isWhatsapp) copy();
+          if (select) selectedProduct.set(select);
+          track(`${contact.channel}_click`, contactOrigin(contact.message));
+        }}
         data-channel={contact.channel}
       >
         <Icon className="size-5 shrink-0" />

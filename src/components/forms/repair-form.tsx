@@ -5,16 +5,17 @@ import { useState } from "react";
 import { useForm, useWatch, type DefaultValues } from "react-hook-form";
 import { OTHER_MODEL } from "@/domain/iphone-models";
 import { FAULT_LABEL, FAULTS, repairSchema, YES_NO_UNSURE, YES_NO_UNSURE_LABEL, type RepairRequest } from "@/domain/requests";
+import { campaign, customer, rememberCustomer } from "@/components/commerce/visit";
 import { prepareRepair } from "@/services/actions";
-import { ChoiceField, SelectField, TextField, toOptions } from "./fields";
+import { ChoiceField, ContactFields, SelectField, TextField, toOptions } from "./fields";
 import { ModelOptions } from "./model-select";
 import { ReadyToSend } from "./ready-to-send";
 import { Wizard, type WizardStep } from "./wizard";
 
 type T = RepairRequest;
-const DEFAULTS: DefaultValues<T> = { modelId: "", otherModel: "", symptoms: "", previousRepairs: "", name: "" };
+const DEFAULTS: DefaultValues<T> = { modelId: "", otherModel: "", symptoms: "", previousRepairs: "", name: "", phone: "", instagram: "" };
 
-export function RepairForm({ preselected }: { preselected?: T["fault"] }) {
+export function RepairForm({ preselected, saves }: { preselected?: T["fault"]; saves: boolean }) {
   const [result, setResult] = useState<Extract<Awaited<ReturnType<typeof prepareRepair>>, { ok: true }>>();
   const defaultValues = { ...DEFAULTS, fault: preselected };
   const form = useForm<T>({ resolver: zodResolver(repairSchema), defaultValues });
@@ -23,7 +24,7 @@ export function RepairForm({ preselected }: { preselected?: T["fault"] }) {
 
   if (result) {
     return (
-      <ReadyToSend title="Tu pedido está listo" contact={result.contact} onRestart={() => { form.reset(defaultValues); setResult(undefined); }}>
+      <ReadyToSend title={result.saved ? "Recibimos tu pedido" : "Tu pedido está listo"} saved={result.saved} reference={result.reference} contact={result.contact} onRestart={() => { form.reset({ ...defaultValues, ...customer.get() }); setResult(undefined); }}>
         <p>Con esta información te orientamos. El diagnóstico y el presupuesto se confirman al revisar el equipo.</p>
         <p>Si se ve el daño, mandá una foto en el mismo chat.</p>
       </ReadyToSend>
@@ -58,11 +59,11 @@ export function RepairForm({ preselected }: { preselected?: T["fault"] }) {
     },
     {
       title: "¿Con quién hablamos?",
-      fields: ["name"],
+      fields: ["name", "phone", "instagram"],
       content: (
         <>
-          <TextField<T> name="name" label="Tu nombre" autoComplete="given-name" maxLength={60} />
-          <p className="text-soft">No te pedimos teléfono: seguimos la conversación en el chat desde el que nos escribas.</p>
+          <ContactFields saves={saves} />
+          {!saves && <p className="text-soft">No te pedimos teléfono: seguimos la conversación en el chat desde el que nos escribas.</p>}
         </>
       ),
     },
@@ -74,11 +75,14 @@ export function RepairForm({ preselected }: { preselected?: T["fault"] }) {
       steps={steps}
       draftKey="luzu:servicio"
       overrides={preselected ? { fault: preselected } : undefined}
-      submitLabel="Preparar pedido"
+      submitLabel={saves ? "Enviar pedido" : "Preparar pedido"}
       onSubmit={async (values) => {
         // Si cambió de opinión, el detalle oculto no debe viajar.
-        const response = await prepareRepair({ ...values, previousRepairs: values.repaired === "si" ? values.previousRepairs : "" });
-        if (response.ok) setResult(response);
+        const response = await prepareRepair({ ...values, previousRepairs: values.repaired === "si" ? values.previousRepairs : "" }, campaign.get());
+        if (response.ok) {
+          rememberCustomer(values);
+          setResult(response);
+        }
         return response.ok;
       }}
     />

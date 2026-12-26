@@ -1,18 +1,20 @@
 /** Demo navegable sin servidor: las mismas páginas del sitio, resueltas en el navegador. */
 import { useEffect, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import Advisor from "@/app/asesor/page";
-import Contact from "@/app/contacto/page";
-import Product from "@/app/equipos/[slug]/page";
-import Catalog from "@/app/equipos/page";
-import About from "@/app/nosotros/page";
-import NotFound from "@/app/not-found";
-import Home from "@/app/page";
-import TradeIn from "@/app/plan-canje/page";
-import Faq from "@/app/preguntas-frecuentes/page";
-import Privacy from "@/app/privacidad/page";
-import Repair from "@/app/servicio-tecnico/page";
-import Terms from "@/app/terminos/page";
+import Advisor from "@/app/(sitio)/asesor/page";
+import Booking from "@/app/(sitio)/agendar/page";
+import Compare from "@/app/(sitio)/comparar/page";
+import Contact from "@/app/(sitio)/contacto/page";
+import Product from "@/app/(sitio)/equipos/[slug]/page";
+import Catalog from "@/app/(sitio)/equipos/page";
+import About from "@/app/(sitio)/nosotros/page";
+import NotFound from "@/app/(sitio)/not-found";
+import Home from "@/app/(sitio)/page";
+import TradeIn from "@/app/(sitio)/plan-canje/page";
+import Faq from "@/app/(sitio)/preguntas-frecuentes/page";
+import Privacy from "@/app/(sitio)/privacidad/page";
+import Repair from "@/app/(sitio)/servicio-tecnico/page";
+import Terms from "@/app/(sitio)/terminos/page";
 import { FloatingContact } from "@/components/layout/floating-contact";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -25,7 +27,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<s
 type Page = (props: Props) => ReactNode | Promise<ReactNode>;
 
 const PAGES = {
-  "/": Home, "/equipos": Catalog, "/plan-canje": TradeIn, "/servicio-tecnico": Repair, "/asesor": Advisor,
+  "/": Home, "/equipos": Catalog, "/plan-canje": TradeIn, "/servicio-tecnico": Repair, "/asesor": Advisor, "/agendar": Booking, "/comparar": Compare,
   "/nosotros": About, "/preguntas-frecuentes": Faq, "/contacto": Contact, "/privacidad": Privacy, "/terminos": Terms,
 } as Record<string, Page>;
 

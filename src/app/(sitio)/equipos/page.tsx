@@ -1,0 +1,90 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { CatalogFilterBar, type FilterField } from "@/components/commerce/catalog-filters";
+import { CompareTray } from "@/components/commerce/compare";
+import { EmptyStock } from "@/components/commerce/empty-stock";
+import { ProductCard } from "@/components/commerce/product-card";
+import { PageIntro } from "@/components/layout/page-intro";
+import { applyFilters, countActiveFilters, NEED_LABEL, NEEDS, parseFilters, SORT_LABEL, SORTS } from "@/domain/catalog-filters";
+import { formatStorage, IPHONE_MODELS } from "@/domain/iphone-models";
+import { CONDITION_LABEL, CONDITIONS, formatUsd, type PublicProduct } from "@/domain/product";
+import { getBusiness } from "@/repositories/content";
+import { getPublicProducts } from "@/services/catalog";
+
+export const metadata: Metadata = {
+  title: "iPhone disponibles, nuevos y usados",
+  description: "Equipos con disponibilidad confirmada: precio en dólares, estado de batería, estética y garantía de cada iPhone.",
+  alternates: { canonical: "/equipos" },
+};
+
+/** Solo se ofrecen valores que existen en el stock publicado: ningún filtro lleva a un callejón vacío por sí solo. */
+function buildFields(products: PublicProduct[]): FilterField[] {
+  const models = IPHONE_MODELS.filter((m) => products.some((p) => p.modelId === m.id));
+  const storages = [...new Set(products.map((p) => p.storageGb))].sort((a, b) => a - b);
+  const top = Math.max(...products.map((p) => p.priceUsd));
+  const low = Math.min(...products.map((p) => p.priceUsd));
+  const steps = [200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000].filter((s) => s >= low && s < top);
+  return [
+    { name: "precioMax", label: "Presupuesto", any: "Sin límite", options: steps.map((s) => ({ value: String(s), label: `Hasta ${formatUsd(s)}` })) },
+    { name: "uso", label: "Lo que más usás", any: "Todo", options: NEEDS.map((n) => ({ value: n, label: NEED_LABEL[n] })) },
+    { name: "generacion", label: "Generación", any: "Todas", options: [...new Set(models.map((m) => m.generation))].map((g) => ({ value: g, label: g })) },
+    { name: "modelo", label: "Modelo", any: "Todos", options: models.map((m) => ({ value: m.id, label: m.name })) },
+    { name: "condicion", label: "Condición", any: "Nuevo y usado", options: CONDITIONS.map((c) => ({ value: c, label: CONDITION_LABEL[c] })) },
+    { name: "capacidad", label: "Capacidad", any: "Todas", options: storages.map((s) => ({ value: String(s), label: formatStorage(s) })) },
+    { name: "bateriaMin", label: "Batería", any: "Cualquiera", options: [80, 85, 90, 95].map((b) => ({ value: String(b), label: `${b}% o más` })) },
+    { name: "orden", label: "Orden", options: SORTS.map((s) => ({ value: s, label: SORT_LABEL[s] })) },
+  ];
+}
+
+export default async function CatalogPage({ searchParams }: PageProps<"/equipos">) {
+  const [all, business, params] = await Promise.all([getPublicProducts(), getBusiness(), searchParams]);
+  const filters = parseFilters(params);
+  const products = applyFilters(all, filters);
+
+  return (
+    <>
+      <PageIntro title="Equipos disponibles">
+        <p>
+          Lo que ves acá tiene disponibilidad confirmada. ¿No sabés cuál elegir?{" "}
+          <Link href="/asesor" className="font-medium text-luzu underline underline-offset-4">Te ayudamos a encontrarlo</Link>.
+        </p>
+      </PageIntro>
+      <div className="shell pb-28">
+        {all.length === 0 ? (
+          <EmptyStock business={business} />
+        ) : (
+          <>
+            <CatalogFilterBar fields={buildFields(all)} values={filters} activeCount={countActiveFilters(filters)} />
+            {filters.toma && (
+              <p className="mt-6 rounded-control bg-tint p-4">
+                Tomamos tu equipo en <strong>{formatUsd(filters.toma)}</strong>, estimado y sujeto a revisión.
+                {filters.aporte ? ` Con ${formatUsd(filters.aporte)} más, llegás a ${formatUsd(filters.toma + filters.aporte)}.` : " Decinos cuánto podés sumar y te mostramos cuáles te alcanzan."}
+              </p>
+            )}
+            <p role="status" className="mt-8 text-soft">
+              {products.length === 1 ? "1 equipo" : `${products.length} equipos`}
+              {countActiveFilters(filters) > 0 && (
+                <>
+                  {" · "}
+                  <Link href="/equipos" scroll={false} className="text-luzu underline underline-offset-4">Quitar filtros</Link>
+                </>
+              )}
+            </p>
+            {products.length > 0 ? (
+              <div className="mt-6 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+                {products.map((p, i) => (
+                  <ProductCard key={p.id} preload={i === 0} product={p} business={business} origin="catalogo" headingLevel="h2" />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-10 max-w-lg text-lg">
+                Ningún equipo publicado cumple con todo eso. Probá quitar un filtro, o escribinos y te avisamos qué hay parecido.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+      <CompareTray />
+    </>
+  );
+}

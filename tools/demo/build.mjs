@@ -17,6 +17,8 @@ const aliases = {
   "server-only": shim("empty.ts"),
   "node:crypto": shim("crypto.ts"),
   "@/components/ui/json-ld": shim("json-ld.tsx"),
+  "@/repositories/db": shim("no-server.ts"),
+  "@/services/client-origin": shim("no-server.ts"),
 };
 
 const statics = path.join(root, ".next/static");
@@ -49,7 +51,7 @@ await build({
         const src = `/${path.relative(path.join(root, "public"), file)}`;
         return { contents: JSON.stringify({ src, width, height }), loader: "json" };
       });
-      b.onResolve({ filter: /^(next\/|server-only$|node:crypto$|@\/components\/ui\/json-ld$)/ }, ({ path: p }) =>
+      b.onResolve({ filter: /^(next\/|server-only$|node:crypto$|@\/components\/ui\/json-ld$|@\/repositories\/db$|@\/services\/client-origin$)/ }, ({ path: p }) =>
       aliases[p] ? { path: aliases[p] } : { errors: [{ text: `La demo no contempla ${p}` }] });
     },
   }],

@@ -139,3 +139,21 @@ export const formatUsd = (amount: number): string => `USD ${usd.format(amount)}`
 
 export const productTitle = (p: Pick<PublicProduct, "modelName" | "storageGb">): string =>
   `${p.modelName} ${formatStorage(p.storageGb)}`;
+
+/** Lo mínimo para mostrar el equipo elegido en otras pantallas. */
+export interface Selection {
+  slug: string;
+  sku: string;
+  title: string;
+  detail: string;
+  priceUsd: number;
+  photo: string | null;
+}
+export const toSelection = (p: PublicProduct): Selection => ({
+  slug: p.slug,
+  sku: p.sku,
+  title: productTitle(p),
+  detail: [CONDITION_LABEL[p.condition], p.color.toLowerCase(), p.batteryPct !== null && `batería ${p.batteryPct}%`].filter(Boolean).join(", "),
+  priceUsd: p.priceUsd,
+  photo: p.photos[0]?.src ?? null,
+});

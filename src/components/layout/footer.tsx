@@ -27,6 +27,7 @@ export async function Footer() {
         </nav>
         <ul>
           <li><Link href="/asesor" className={link}>Encontrá tu iPhone</Link></li>
+          <li><Link href="/comparar" className={link}>Comparar equipos</Link></li>
           <li><Link href="/preguntas-frecuentes" className={link}>Preguntas frecuentes</Link></li>
           <li><Link href="/privacidad" className={link}>Privacidad</Link></li>
           <li><Link href="/terminos" className={link}>Términos</Link></li>
@@ -48,7 +49,7 @@ export async function Footer() {
           {business.hours?.map((h) => (
             <p key={h.days} className="text-white/80">{h.days}: {h.time}</p>
           ))}
-          <p className="mt-3 text-white/80">Atención presencial con cita previa.</p>
+          <p className="mt-3 text-white/80">Atención presencial con cita previa. <Link href="/agendar" className="underline underline-offset-4">Agendá la tuya</Link>.</p>
         </div>
       </div>
       <div className="shell pb-6 text-sm text-white/75">

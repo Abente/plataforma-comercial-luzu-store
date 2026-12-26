@@ -30,7 +30,7 @@ const modelName = (r: { modelId: string; otherModel: string }) =>
 
 const lines = (items: (string | false)[]) => items.filter((i) => i !== false).join("\n");
 
-export function tradeInMessage(r: TradeInRequest, reference: string): string {
+export function tradeInMessage(r: TradeInRequest, reference: string, desired?: PublicProduct, takeUsd: number | null = null): string {
   const touch = getModel(r.modelId)?.biometrics === "touch-id";
   const biometrics = r.modelId === OTHER_MODEL ? "Face ID / Touch ID" : touch ? "Touch ID" : "Face ID";
   const parts = r.replacedParts.map((p) => PARTS_LABEL[p]).join(", ");
@@ -46,7 +46,8 @@ export function tradeInMessage(r: TradeInRequest, reference: string): string {
     `Carga: ${WORKS_LABEL[r.charging]}`,
     `Reparaciones: ${YES_NO_UNSURE_LABEL[r.repaired]}${r.repaired === "si" ? ` (${parts})` : ""}`,
     r.otherIssues !== "" && `Otros detalles: ${r.otherIssues}`,
-    `Quiero llevarme: ${r.desired}`,
+    `Quiero llevarme: ${desired ? `${productTitle(desired)}, ${CONDITION_LABEL[desired.condition].toLowerCase()}, ${formatUsd(desired.priceUsd)} (${desired.sku})` : r.desired}`,
+    takeUsd !== null && `Cotización preliminar de la web: ${formatUsd(takeUsd)}, sujeta a revisión.`,
     "",
     `Ref: ${reference} · web-canje`,
   ]);

@@ -6,7 +6,11 @@
 | Enlace a Instagram | Activo como alternativa (`ig.me/m/luzu_store`). Probado con respuesta simulada, no contra Instagram |
 | Inventario en archivo | Implementado. `content/inventory.json` está vacío |
 | Inventario de demostración | Solo desarrollo y vista previa |
-| Supabase, Google Sheets, n8n, GA4, Meta, OpenAI, WhatsApp API | **No implementadas** |
+| Base de datos | Implementada y probada en local. **Falta crear la real** |
+| Avisos a n8n | Código listo, con cola, firma y reintentos. **Nunca se conectó a un n8n real** |
+| WhatsApp Business Platform | Listo el aviso de mensaje entrante. **Sin cuenta de Meta, probado con firma simulada.** No envía mensajes |
+| Google Calendar | El cliente descarga el turno confirmado (`.ics`). **La sincronización no está hecha**; hay una columna reservada |
+| Google Sheets, GA4, Meta Pixel, modelo de lenguaje | **No implementadas** |
 
 ## Formato de `content/inventory.json`
 ```json
@@ -22,8 +26,18 @@
 ```
 `priceUsd: 0` del ejemplo es inválido a propósito: hay que poner el precio real. `modelId` sale de `src/domain/iphone-models.ts`. Al volver a confirmar stock se actualiza `confirmedAt`; a las 72 horas el equipo se oculta. Un campo desconocido invalida la fila.
 
+## Avisos a n8n
+Un cron llama a `GET /api/tareas/avisos` con `Authorization: Bearer CRON_SECRET`. La web envía cada novedad a `N8N_WEBHOOK_URL` con `X-Luzu-Signature: sha256=…` (HMAC del cuerpo con `N8N_WEBHOOK_SECRET`) y `X-Luzu-Event`, que sirve para descartar repetidos. Si falla, reintenta con espera creciente, hasta 12 veces.
+
+Ningún aviso le escribe a un cliente por sí mismo. Para recordatorios o seguimientos, el flujo tiene que consultar antes el permiso registrado en `consents`.
+
+## Webhook de WhatsApp
+Dirección: `/api/webhooks/whatsapp`. Marca "conversación iniciada" en el cliente con ese teléfono. Clic, conversación y venta son tres datos distintos en el panel.
+
 ## Google Sheets (Fase 3)
 Una sola dirección: planilla → base → web. Cuenta de servicio con lectura sobre una hoja que contenga solo las columnas públicas. Nunca publicar la planilla completa.
 
-## Medición (Fase 3)
-Conectar los clics en `ContactLink` y los envíos en los formularios. Eventos definidos en el prompt maestro. Actualizar la CSP y la política de privacidad, y pedir consentimiento antes de cargar scripts.
+## Medición
+Los clics de contacto, los compartidos y el asesor completado se cuentan en la base propia, sin cookies. Los enlaces `/canje`, `/lista` y `/bateria` son para Instagram y anotan la campaña.
+
+Para GA4 o Meta: conectar en `track()` (`components/commerce/visit.ts`), actualizar la CSP y la política de privacidad, y pedir consentimiento antes de cargar scripts.

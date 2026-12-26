@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PRODUCT = "/equipos/iphone-15-128gb-demo-2";
-const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos"];
+const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-128gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos"];
 
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
@@ -19,7 +19,7 @@ for (const path of PAGES) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(path);
     await expect(page.locator("h1")).toHaveCount(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
     expect(errors).toEqual([]);
@@ -87,7 +87,10 @@ test("plan canje: valida, adapta preguntas, conserva el avance y no promete rece
   await choose(page, "¿Qué le cambiaron?", "Batería");
   await next(page);
 
-  await expect(page.getByLabel("Equipo que te interesa")).toHaveValue(/iPhone 15 128 GB/);
+  // El equipo ya está elegido: se muestra, no se vuelve a preguntar.
+  await expect(page.getByRole("region", { name: "Equipo que te interesa" })).toContainText("iPhone 15 128 GB");
+  await expect(page.getByRole("heading", { name: "¿Con quién hablamos?" })).toBeVisible();
+  await expect(page.getByLabel(/Celular/)).toHaveCount(0);
   await page.getByLabel("Tu nombre").fill("Ana");
   await page.getByRole("button", { name: "Preparar solicitud" }).click();
 
@@ -96,7 +99,63 @@ test("plan canje: valida, adapta preguntas, conserva el avance y no promete rece
   await expect(page.getByText("Estado: pendiente de evaluación")).toBeVisible();
   const message = page.getByLabel("Mensaje para enviar");
   await expect(message).toContainText("iPhone SE (3.ª gen.), 64 GB");
+  await expect(message).toContainText(/Quiero llevarme: iPhone 15 128 GB.*DEMO-0?0?2/);
   await expect(message).toContainText(/Ref: C-[A-Z0-9]{6} · web-canje/);
+});
+
+test("el equipo elegido acompaña la visita y se cambia sin perder el formulario", async ({ page, context }) => {
+  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await page.goto(PRODUCT);
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first().click();
+  await (await popup).close();
+  await page.goto("/plan-canje");
+  const summary = page.getByRole("region", { name: "Equipo que te interesa" });
+  await expect(summary).toContainText("iPhone 15 128 GB");
+  await page.getByLabel("Modelo").selectOption("iphone-13");
+  await choose(page, "Capacidad", "128 GB");
+  await page.getByLabel("Cambiar equipo").selectOption({ index: 0 });
+  await expect(page.getByLabel("Modelo")).toHaveValue("iphone-13");
+  await expect(page.getByRole("radio", { name: "128 GB" })).toBeChecked();
+  const chosen = (await page.getByLabel("Cambiar equipo").locator("option:checked").textContent())!.split(",")[0]!;
+  await page.goto("/contacto");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const second = page.waitForEvent("popup");
+  await page.getByRole("main").getByRole("link", { name: /Instagram|Escrib|Consult/ }).first().click();
+  await second;
+  await page.bringToFront();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`Me interesa: ${chosen}`);
+});
+
+test("comparador: hasta tres, con recomendación según el uso", async ({ page }) => {
+  await page.goto("/equipos");
+  const boxes = page.getByRole("checkbox", { name: /^Comparar / });
+  for (const i of [0, 1, 2]) await boxes.nth(i).check();
+  await expect(boxes.nth(3)).toBeDisabled();
+  await page.getByRole("link", { name: "Comparar (3)" }).click();
+  await expect(page.getByRole("columnheader")).toHaveCount(3);
+  await page.getByRole("link", { name: "Redes y fotos" }).click();
+  await expect(page.getByTestId("mejor")).toContainText("iPhone");
+});
+
+test("catálogo: valor de toma y dinero disponible achican la lista", async ({ page }) => {
+  await page.goto("/equipos?toma=300");
+  await expect(page.getByText("Tomamos tu equipo en")).toBeVisible();
+  await page.getByLabel(/Cuánto podés sumar/).fill("100");
+  await page.getByLabel(/Cuánto podés sumar/).press("Enter");
+  await expect(page).toHaveURL(/aporte=100/);
+  await expect(page.getByText("llegás a USD 400")).toBeVisible();
+  const prices = await page.getByTestId("product-card").evaluateAll((cards) => cards.map((c) => Number(/USD ([\d.]+)/.exec(c.textContent!)![1]!.replace(".", ""))));
+  expect(prices.length).toBeGreaterThan(0);
+  expect(Math.max(...prices)).toBeLessThanOrEqual(400);
+});
+
+test("los enlaces cortos de Instagram llevan a su página", async ({ request }) => {
+  for (const [from, to] of [["/canje", "/plan-canje"], ["/lista", "/equipos"], ["/bateria", "/servicio-tecnico"]] as const) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toContain(to);
+  }
 });
 
 test("servicio técnico: toma la falla del enlace y arma el pedido", async ({ page }) => {

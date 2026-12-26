@@ -1,0 +1,307 @@
+import { createHmac } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+/** Un día de trabajo completo, en el celular: cargar stock, recibir un canje, confirmar la visita, vender y medir. */
+test.describe.configure({ mode: "serial" });
+
+const ADMIN = ["admin@prueba.test", "prueba-admin-123"] as const;
+const SELLER = ["venta@prueba.test", "prueba-venta-123"] as const;
+const inTwoMonths = new Date(Date.now() + 60 * 86_400_000).toISOString().slice(0, 10);
+let admin: Page;
+let client: Page;
+let productUrl = "";
+let slug = "";
+let turnUrl = "";
+let repairUrl = "";
+
+async function signIn(browser: Browser, [email, password]: readonly [string, string]) {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/ingresar/);
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
+  await expect(page.getByRole("navigation", { name: "Panel" })).toBeVisible();
+  return page;
+}
+const section = (page: Page, title: string) => page.locator("section").filter({ has: page.getByRole("heading", { name: title, exact: true, level: 2 }) });
+const field = (scope: Page | Locator, name: string) => scope.locator(`[name="${name}"]:not([type=hidden])`);
+const choose = (page: Page, group: string, option: string) => page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
+const next = (page: Page) => page.getByRole("button", { name: "Siguiente" }).click();
+const kpi = (page: Page, id: string) => page.locator(`[data-kpi=${id}]`);
+
+test.beforeAll(async ({ browser }) => {
+  client = await (await browser.newContext()).newPage();
+});
+
+test("una contraseña incorrecta no entra ni dice si el correo existe", async ({ page }) => {
+  await page.goto("/admin/ingresar");
+  for (const email of [ADMIN[0], "nadie@prueba.test"]) {
+    await page.getByLabel("Correo").fill(email);
+    await page.getByLabel("Contraseña").fill("incorrecta-123");
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "no coinciden" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ingresar" })).toBeEnabled();
+  }
+});
+
+test("cargar un equipo, sumarle un costo, una foto y publicarlo", async ({ browser }) => {
+  admin = await signIn(browser, ADMIN);
+  await admin.goto("/admin/inventario/nuevo");
+  await field(admin, "model_id").selectOption("iphone-15");
+  await field(admin, "storage_gb").selectOption("128");
+  await field(admin, "color").fill("Negro");
+  await field(admin, "battery_pct").fill("88");
+  await field(admin, "price_usd").fill("600");
+  await field(admin, "published").check();
+  await admin.getByRole("button", { name: "Crear equipo" }).click();
+  await expect(admin.getByRole("alert").filter({ hasText: "necesitan costo y fecha" })).toBeVisible();
+  await expect(field(admin, "color")).toHaveValue("Negro");
+  await field(admin, "cost_usd").fill("450");
+  await field(admin, "acquired_on").fill(new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
+  await field(admin, "supplier").fill("PROVEEDOR-SECRETO");
+  await field(admin, "imei").fill("IMEI-SECRETO");
+  await admin.getByRole("button", { name: "Crear equipo" }).click();
+  await expect(admin).toHaveURL(/inventario\/[0-9a-f-]{36}$/);
+  productUrl = admin.url();
+
+  await field(section(admin, "Costo final de la unidad"), "amount_usd").fill("20");
+  await admin.getByRole("button", { name: "Agregar costo" }).click();
+  await expect(section(admin, "Costo final de la unidad")).toContainText("USD 470");
+
+  const photo = await sharp({ create: { width: 3000, height: 4000, channels: 3, background: "#287a50" } }).jpeg().toBuffer();
+  await admin.getByLabel(/Foto de esta unidad/).setInputFiles({ name: "foto.jpg", mimeType: "image/jpeg", buffer: photo });
+  await admin.getByRole("button", { name: "Subir foto" }).click();
+  await expect(admin.getByText("Foto cargada.")).toBeVisible();
+
+  await client.goto("/equipos");
+  await expect(client.getByTestId("product-card")).toHaveCount(0);
+  await field(section(admin, "Estado y disponibilidad"), "status").selectOption("disponible");
+  await admin.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await expect(admin.getByText("Estado y stock confirmados.")).toBeVisible();
+
+  await client.reload();
+  const card = client.getByTestId("product-card");
+  await expect(card).toHaveCount(1);
+  await expect(card.getByRole("img")).toHaveAttribute("src", /fotos/);
+  expect(await card.getByRole("img").evaluate((i: HTMLImageElement) => i.decode().then(() => i.naturalWidth))).toBeGreaterThan(0);
+  slug = (await card.getByRole("link", { name: /iPhone 15/ }).first().getAttribute("href"))!;
+  const html = await client.content();
+  for (const secret of ["SECRETO", "USD 450", "USD 470", "cost_usd", "supplier"]) expect(html.includes(secret), secret).toBe(false);
+});
+
+test("un equipo de proveedor no suma capital", async () => {
+  await admin.goto("/admin/inventario/nuevo");
+  await field(admin, "origin").selectOption("proveedor");
+  await field(admin, "model_id").selectOption("iphone-16");
+  await field(admin, "storage_gb").selectOption("128");
+  await field(admin, "color").fill("Blanco");
+  await field(admin, "condition").selectOption("nuevo");
+  await field(admin, "price_usd").fill("900");
+  await admin.getByRole("button", { name: "Crear equipo" }).click();
+  await expect(admin).toHaveURL(/inventario\/[0-9a-f-]{36}$/);
+  await admin.goto("/admin");
+  await expect(kpi(admin, "capital")).toContainText("USD 470");
+});
+
+test("cargar tablas de canje autorizadas", async () => {
+  await admin.goto("/admin/configuracion");
+  const s = section(admin, "Cotización de canjes");
+  await field(s, "trade_battery_min").fill("80");
+  await field(s, "auto_quote").check();
+  await s.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(s.getByRole("status").first()).toContainText("Guardado");
+  const value = s.locator("form").filter({ hasText: "Guardar valor" });
+  await field(value, "model_id").selectOption("iphone-13");
+  await field(value, "storage_gb").selectOption("128");
+  await field(value, "value_usd").fill("300");
+  await field(value, "valid_until").fill(inTwoMonths);
+  await value.getByRole("button").click();
+  await expect(value.getByRole("status")).toBeVisible();
+  const discount = s.locator("form").filter({ hasText: "Guardar descuento" });
+  await field(discount, "amount_usd").fill("30");
+  await field(discount, "valid_until").fill(inTwoMonths);
+  await discount.getByRole("button").click();
+  await expect(discount.getByRole("status")).toBeVisible();
+});
+
+test("el cliente cotiza su canje y agenda sin repetir datos", async () => {
+  await client.goto(`/plan-canje?equipo=${slug.split("/").pop()}`);
+  await client.getByLabel("Modelo").selectOption("iphone-13");
+  await choose(client, "Capacidad", "128 GB");
+  await next(client);
+  await client.getByLabel("Capacidad máxima de la batería").fill("90");
+  await choose(client, "Estado estético", "Detalles leves");
+  await next(client);
+  for (const g of ["Pantalla y táctil", "Face ID", "Cámaras", "Carga"]) await choose(client, g, "Funciona bien");
+  await next(client);
+  await choose(client, "¿Lo repararon alguna vez?", "No");
+  await next(client);
+  await client.getByLabel("Tu nombre").fill("Ana Prueba");
+  await client.getByLabel(/Celular/).fill("11 2345 6789");
+  await client.getByLabel(/usuario de Instagram/).fill("@ana.prueba");
+  await client.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(client.getByRole("heading", { name: "Recibimos tu solicitud" })).toBeFocused();
+  await expect(client.getByTestId("cotizacion")).toContainText("USD 270");
+  await expect(client.getByTestId("cotizacion")).toContainText("USD 330");
+
+  await client.getByRole("link", { name: "Agendá una visita" }).click();
+  await expect(client.getByRole("region", { name: "Equipo que te interesa" })).toContainText("iPhone 15");
+  await expect(client.getByLabel("Tu nombre")).toHaveValue("Ana Prueba");
+  await expect(client.getByLabel("Celular")).toHaveValue("11 2345 6789");
+  await expect(client.getByRole("radio", { name: "Entregar mi iPhone" })).toBeChecked();
+  await client.getByRole("group", { name: "Día" }).locator("label").nth(1).click();
+  await client.getByRole("group", { name: "Horario" }).locator("label").first().click();
+  await client.getByRole("button", { name: "Pedir turno" }).click();
+  await expect(client.getByRole("heading", { name: "Recibimos tu pedido de turno" })).toBeVisible();
+  turnUrl = client.url();
+  expect(await client.content()).not.toContain("Calle de Prueba");
+  expect((await client.request.get(`${turnUrl}/calendario`)).status()).toBe(404);
+});
+
+test("un horario tomado deja de ofrecerse", async () => {
+  await client.goto("/agendar");
+  await client.getByRole("group", { name: "Día" }).locator("label").nth(1).click();
+  await expect(client.getByRole("group", { name: "Horario" }).locator("label").first()).not.toHaveText("10:00");
+});
+
+test("la dirección aparece recién al confirmar el turno", async () => {
+  await admin.goto("/admin");
+  await expect(admin.getByRole("link", { name: /Sin responder\s*1/ })).toBeVisible();
+  await expect(admin.getByText("@ana.prueba").first()).toBeVisible();
+  await admin.goto("/admin/turnos");
+  await admin.getByRole("button", { name: "Confirmar", exact: true }).click();
+  await expect(admin.getByText("Confirmado", { exact: true })).toBeVisible();
+  await client.goto(turnUrl);
+  await expect(client.getByText("Calle de Prueba 123")).toBeVisible();
+  const ics = await (await client.request.get(`${turnUrl}/calendario`)).text();
+  expect(ics).toContain("BEGIN:VEVENT");
+  await client.goto("/contacto");
+  expect(await client.content()).not.toContain("Calle de Prueba");
+});
+
+test("venta con canje: ganancia y capital sin contar dos veces", async () => {
+  await admin.goto("/admin/clientes?q=ana");
+  await admin.getByRole("link", { name: /Ana Prueba/ }).click();
+  await expect(admin.getByText("Cotización preliminar: USD 270")).toBeVisible();
+  await admin.goto(productUrl);
+  await admin.getByRole("link", { name: "Registrar venta" }).click();
+  await field(admin, "lead_id").selectOption({ label: "Ana Prueba, @ana.prueba, 11 2345 6789" });
+  await field(admin, "evidence").fill("Recibo de prueba 1");
+  await field(admin, "trade").check();
+  await field(admin, "trade_usd").fill("270");
+  await field(admin, "trade_model").selectOption("iphone-13");
+  await field(admin, "trade_storage").selectOption("128");
+  await field(admin, "trade_color").fill("Azul");
+  await field(admin, "paid").check();
+  await admin.getByRole("button", { name: "Registrar venta" }).click();
+  await expect(admin).toHaveURL(/\/admin\/ventas$/);
+  await expect(admin.getByText("Gana USD 130")).toBeVisible();
+
+  await admin.goto("/admin");
+  await expect(kpi(admin, "facturacion")).toContainText("USD 600");
+  await expect(kpi(admin, "facturacion")).toContainText("En dinero: USD 330");
+  await expect(kpi(admin, "bruta")).toContainText("USD 130");
+  await expect(kpi(admin, "canjes")).toContainText("1");
+  await expect(kpi(admin, "capital")).toContainText("USD 270");
+  await expect(kpi(admin, "conversion")).toContainText("100,0%");
+  expect((await client.request.get(slug)).status()).toBe(404);
+});
+
+test("cada indicador abre su listado", async () => {
+  await admin.goto("/admin");
+  const hrefs = await admin.locator("[data-kpi] a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+  expect(hrefs).toHaveLength(11);
+  for (const href of hrefs) expect((await admin.request.get(href)).status(), href).toBe(200);
+});
+
+test("orden de reparación con enlace privado para el cliente", async () => {
+  await admin.goto("/admin/reparaciones/nueva");
+  await field(admin, "lead_id").selectOption({ index: 1 });
+  await field(admin, "model_id").selectOption("iphone-12");
+  await field(admin, "service").selectOption("bateria");
+  await field(admin, "fault").fill("Se apaga");
+  await field(admin, "internal_note").fill("NOTA-INTERNA");
+  await admin.getByRole("button", { name: "Crear orden" }).click();
+  await expect(admin).toHaveURL(/reparaciones\/[0-9a-f-]{36}$/);
+  await field(admin, "status").selectOption("en-reparacion");
+  await admin.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(admin.getByText("haya aprobado")).toBeVisible();
+  await field(admin, "price_usd").fill("80");
+  await field(admin, "approved").check();
+  await admin.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(admin.getByText("con flex o sin flex")).toBeVisible();
+  await field(admin, "variant").selectOption("con-flex");
+  await admin.getByRole("button", { name: "Guardar", exact: true }).click();
+  await expect(admin.getByText("Guardado.")).toBeVisible();
+  await field(admin, "cost_usd").fill("37");
+  await admin.getByRole("button", { name: "Guardar costo" }).click();
+  await expect(admin.getByText("Guardado.")).toHaveCount(2);
+
+  await admin.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await admin.getByRole("button", { name: "Copiar enlace para el cliente" }).click();
+  await expect(admin.getByText("Copiado")).toBeVisible();
+  repairUrl = await admin.evaluate(() => navigator.clipboard.readText());
+  const response = await client.goto(repairUrl);
+  expect(response!.headers()["x-robots-tag"]).toContain("noindex");
+  await expect(client.getByRole("heading", { level: 1, name: "En reparación" })).toBeVisible();
+  await expect(client.getByText("USD 80")).toBeVisible();
+  const html = await client.content();
+  for (const secret of ["NOTA-INTERNA", "USD 37", "Ana Prueba", "2345"]) expect(html.includes(secret), secret).toBe(false);
+  expect((await client.request.get(repairUrl.replace(/.$/, (c) => (c === "0" ? "1" : "0")))).status()).toBe(404);
+});
+
+test("el vendedor no ve costos ni entra a lo del administrador", async ({ browser }) => {
+  const seller = await signIn(browser, SELLER);
+  await expect(seller.getByText("Números del negocio")).toHaveCount(0);
+  for (const path of ["/admin/gastos", "/admin/configuracion", "/admin/inventario/nuevo", "/admin/exportar/clientes"]) {
+    expect((await seller.request.get(path)).status(), path).toBe(404);
+  }
+  for (const path of ["/admin/inventario", "/admin/inventario?estado=vendido", "/admin/ventas", productUrl]) {
+    await seller.goto(path);
+    const html = await seller.content();
+    for (const secret of ["SECRETO", "Costo", "USD 470", "Gana "]) expect(html.includes(secret), `${path}: ${secret}`).toBe(false);
+  }
+  await seller.getByRole("button", { name: "Salir" }).click();
+  await expect(seller).toHaveURL(/ingresar/);
+  await seller.goto("/admin/clientes");
+  await expect(seller).toHaveURL(/ingresar/);
+});
+
+test("integraciones: exigen firma y no aceptan pedidos sueltos", async ({ request }) => {
+  expect((await request.get("/api/tareas/avisos")).status()).toBe(401);
+  const run = await request.get("/api/tareas/avisos", { headers: { authorization: "Bearer cron-solo-para-pruebas-automaticas" } });
+  expect(await run.json()).toMatchObject({ delivered: 0 });
+  const data = JSON.stringify({ entry: [{ changes: [{ value: { messages: [{ from: "5491123456789" }] } }] }] });
+  expect((await request.post("/api/webhooks/whatsapp", { data, headers: { "content-type": "application/json" } })).status()).toBe(401);
+  const signature = `sha256=${createHmac("sha256", "wa-solo-para-pruebas").update(data).digest("hex")}`;
+  expect((await request.post("/api/webhooks/whatsapp", { data, headers: { "content-type": "application/json", "x-hub-signature-256": signature } })).status()).toBe(200);
+  expect((await request.get("/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=otro&hub.challenge=1")).status()).toBe(404);
+  await admin.goto("/admin/clientes?q=ana");
+  await admin.getByRole("link", { name: /Ana Prueba/ }).click();
+  await expect(admin.getByText(/Conversación iniciada el/)).toBeVisible();
+});
+
+test("todas las pantallas del panel: accesibles y sin desborde en el celular", async () => {
+  test.setTimeout(120_000);
+  const lead = await (async () => {
+    await admin.goto("/admin/clientes");
+    return admin.locator("main li a").first().getAttribute("href");
+  })();
+  const paths = ["/admin", "/admin/clientes", lead!, "/admin/clientes/nuevo", "/admin/inventario", "/admin/inventario/nuevo", productUrl, "/admin/ventas", "/admin/ventas/nueva",
+    "/admin/turnos", "/admin/reparaciones", "/admin/reparaciones/nueva", "/admin/gastos", "/admin/configuracion", turnUrl, repairUrl, "/agendar", "/", "/equipos"];
+  for (const path of paths) {
+    await admin.goto(path);
+    expect.soft(await admin.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(admin.viewportSize()!.width);
+    const { violations } = await new AxeBuilder({ page: admin }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    expect.soft(violations.map((v) => `${path} ${v.id}: ${v.nodes[0]!.html}`)).toEqual([]);
+  }
+});
+
+test("exportación en CSV solo con sesión de administrador", async ({ request }) => {
+  const csv = await (await admin.request.get("/admin/exportar/clientes")).text();
+  expect(csv).toContain("ana.prueba");
+  expect(await (await request.get("/admin/exportar/clientes")).text()).not.toContain("ana.prueba");
+});

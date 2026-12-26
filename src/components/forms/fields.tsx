@@ -23,7 +23,7 @@ interface Base<T extends FieldValues> {
 
 export function TextField<T extends FieldValues>({
   name, label, hint, multiline, ...rest
-}: Base<T> & { multiline?: boolean; inputMode?: "numeric"; autoComplete?: string; disabled?: boolean; maxLength?: number; suffix?: string }) {
+}: Base<T> & { multiline?: boolean; inputMode?: "numeric" | "tel"; autoComplete?: string; disabled?: boolean; maxLength?: number; suffix?: string }) {
   const { register, error, errorId } = useField(name);
   const { suffix, disabled, ...input } = rest;
   const describedBy = [hint && `${name}-hint`, error && errorId].filter(Boolean).join(" ") || undefined;
@@ -96,3 +96,18 @@ export function ChoiceField<T extends FieldValues>({
 
 export const toOptions = <K extends string>(keys: readonly K[], labels: Record<K, string>) =>
   keys.map((value) => ({ value, label: labels[value] }));
+
+/** Nombre y vías de contacto. Teléfono y usuario solo se piden si la solicitud se guarda: si no, la charla sigue en el chat. */
+export function ContactFields({ saves }: { saves: boolean }) {
+  return (
+    <>
+      <TextField<{ name: string }> name="name" label="Tu nombre" autoComplete="given-name" maxLength={60} />
+      {saves && (
+        <>
+          <TextField<{ phone: string }> name="phone" label="Celular (opcional)" hint="Para responderte por WhatsApp." inputMode="tel" autoComplete="tel" maxLength={25} />
+          <TextField<{ instagram: string }> name="instagram" label="Tu usuario de Instagram (opcional)" maxLength={80} />
+        </>
+      )}
+    </>
+  );
+}

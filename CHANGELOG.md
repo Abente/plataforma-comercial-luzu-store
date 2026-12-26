@@ -3,7 +3,14 @@
 ## Sin publicar
 - Portada, servicio técnico: el equipo se desarma con el scroll y se arma al subir. Secuencia 3D propia, con versión quieta para movimiento reducido.
 - Demo navegable sin servidor (`tools/demo`), para mostrar el sitio antes de publicarlo.
-- Primera migración de la base de datos, con permisos por rol, auditoría y pruebas locales. La web todavía no la usa.
+- Panel privado: tareas del día, indicadores con comparación, inventario con costos y fotos, ventas con canje, gastos, clientes, turnos, reparaciones y configuración. Roles de administrador y vendedor.
+- La web guarda solicitudes, estima canjes con tablas autorizadas y toma turnos cuando hay base conectada.
+- Enlaces privados para seguir un turno o una reparación.
+- Comparador, compartir ficha, filtros por presupuesto y uso, y equipo elegido que acompaña toda la visita.
+- Portada: equipos antes, cita previa a la vista, un solo botón de contacto en el celular.
+- Enlaces `/canje`, `/lista` y `/bateria` para Instagram. Medición propia sin cookies.
+- Avisos firmados a n8n y aviso de conversación de WhatsApp, sin conectar.
+- Base de datos con permisos por fila, auditoría y pruebas.
 
 ## 0.1.0 (26/12/2026)
 - Fase 1: portada, catálogo con filtros, fichas, plan canje, servicio técnico, asesor, nosotros, preguntas, contacto y legales en borrador.

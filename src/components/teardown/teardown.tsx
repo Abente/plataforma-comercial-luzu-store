@@ -72,7 +72,7 @@ export function Teardown({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={track} data-testid="desarme" className="desarme:h-[520svh]">
+    <div ref={track} data-testid="desarme" className="desarme:h-[340svh] lg:desarme:h-[460svh]">
       <div
         ref={scene}
         className="flex flex-col pt-14 desarme:sticky desarme:top-16 desarme:h-[calc(100svh-4rem)] desarme:pt-6 lg:desarme:top-[4.5rem] lg:desarme:h-[calc(100svh-4.5rem)] lg:desarme:pt-10"

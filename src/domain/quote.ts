@@ -1,7 +1,8 @@
+import type { TradeInRequest } from "./requests";
+
 /**
- * Estados de una cotización de canje. La web solo puede emitir "pendiente":
- * "preliminar" exige tablas y reglas autorizadas (Fase 3) y "definitiva"
- * exige revisión física del equipo por una persona.
+ * Estados de una cotización de canje. La web emite "pendiente", o "preliminar" si el responsable
+ * cargó y habilitó las tablas. "Definitiva" exige revisión física del equipo por una persona.
  */
 export const QUOTE_STATUSES = ["pendiente", "preliminar", "definitiva"] as const;
 export type QuoteStatus = (typeof QUOTE_STATUSES)[number];
@@ -14,3 +15,49 @@ export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
 
 export const QUOTE_DISCLAIMER =
   "La cotización está sujeta a revisión del estado y funcionamiento del equipo.";
+
+export const DEDUCTIONS = [
+  "detalles-leves", "marcas-visibles", "golpes-o-roturas", "bateria-con-flex", "pantalla", "biometria", "camaras", "carga",
+] as const;
+export type Deduction = (typeof DEDUCTIONS)[number];
+export const DEDUCTION_LABEL: Record<Deduction, string> = {
+  "detalles-leves": "Estética: detalles leves",
+  "marcas-visibles": "Estética: marcas visibles",
+  "golpes-o-roturas": "Estética: golpes o roturas",
+  "bateria-con-flex": "Cambio de batería con flex",
+  pantalla: "Falla de pantalla",
+  biometria: "Falla de Face ID o Touch ID",
+  camaras: "Falla de cámaras",
+  carga: "Falla de carga",
+};
+
+/** Tablas autorizadas y vigentes para ese modelo. Son internas: al cliente solo le llega el total. */
+export interface QuoteInputs {
+  value: number | null;
+  batteryMin: number | null;
+  deductions: Partial<Record<Deduction, number>>;
+}
+
+/**
+ * Valor estimado de toma, o null si corresponde que lo evalúe una persona.
+ * Regla: ante cualquier dato que falte, dudoso o sin importe autorizado, no se calcula.
+ */
+export function estimateTradeIn(r: TradeInRequest, inputs: QuoteInputs | null): number | null {
+  if (!inputs || inputs.value === null || inputs.batteryMin === null) return null;
+  const parts = { pantalla: r.screen, biometria: r.biometrics, camaras: r.cameras, carga: r.charging };
+  const uncertain = r.batteryUnknown || r.storageGb === "no-se" || r.repaired !== "no" || r.otherIssues !== "" || Object.values(parts).includes("no-se");
+  if (uncertain) return null;
+
+  const applied: Deduction[] = [];
+  if (r.cosmetic !== "como-nuevo") applied.push(r.cosmetic);
+  if (Number(r.batteryPct) < inputs.batteryMin) applied.push("bateria-con-flex");
+  for (const [part, state] of Object.entries(parts)) if (state === "falla") applied.push(part as Deduction);
+
+  let total = inputs.value;
+  for (const concept of applied) {
+    const amount = inputs.deductions[concept];
+    if (amount === undefined) return null;
+    total -= amount;
+  }
+  return total > 0 ? Math.floor(total) : null;
+}

@@ -1,16 +1,7 @@
-import { PageIntro } from "@/components/layout/page-intro";
-import { ButtonLink } from "@/components/ui/button";
+import { SiteShell } from "@/components/layout/site-shell";
+import NotFound from "./(sitio)/not-found";
 
-export default function NotFound() {
-  return (
-    <>
-      <PageIntro title="Esta página ya no está">
-        <p>Si buscabas un equipo, puede que se haya vendido o que estemos confirmando su disponibilidad.</p>
-      </PageIntro>
-      <div className="shell flex flex-wrap gap-3 pb-28">
-        <ButtonLink href="/equipos">Ver equipos disponibles</ButtonLink>
-        <ButtonLink href="/asesor" variant="secondary">Encontrar uno parecido</ButtonLink>
-      </div>
-    </>
-  );
+/** Direcciones que no existen: se responden con el encabezado y el pie del sitio. */
+export default function UnmatchedRoute() {
+  return <SiteShell><NotFound /></SiteShell>;
 }

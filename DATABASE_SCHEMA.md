@@ -1,27 +1,32 @@
 # Esquema de base de datos
 
-> **La base real no existe todavía y la web no usa nada de esto.** Hoy los datos viven en `content/`.
->
-> `supabase/migrations/` tiene una primera migración, probada solo en un Postgres local que imita los permisos de Supabase (`npm run test:db`). Donde difiera de la tabla de abajo, manda la migración: canjes y reparaciones comparten la tabla `requests`, las fotos de producto van en `products.photos`, y `request_photos` y `price_rules` no están hechas.
+> **La base de producción no existe todavía.** Las migraciones de `supabase/migrations/` están probadas en un Postgres local descartable (`npm run test:db`) y con la web real encima (`npm run test:e2e`). La migración manda sobre este resumen.
 
-| Tabla | Contenido | Acceso |
+| Tablas | Contenido | Quién accede |
 |---|---|---|
-| `products` | Campos de `inventoryRecordSchema` | Anónimo: solo publicados, disponibles y vigentes. Vendedor: lectura y estado. Admin: todo |
-| `product_internal` | `product_id`, costo, proveedor, IMEI, notas | Solo admin. Tabla aparte para que ningún `select *` público pueda filtrarlos |
-| `product_photos` | `product_id`, ruta, texto alternativo, orden | Como `products` |
-| `leads` | nombre, `instagram_username`, teléfono, origen, producto, presupuesto, intención, canje, estado, prioridad, próximo seguimiento, resultado, observaciones, fechas | Admin y vendedor |
-| `consents` | `lead_id`, tipo (recordatorio, seguimiento, baja), fecha, evidencia | Admin y vendedor. Solo se agregan filas |
-| `trade_in_requests` | `lead_id`, referencia, respuestas, estado de cotización, importe, evaluador | Admin y vendedor |
-| `repair_requests` | `lead_id`, referencia, respuestas, estado | Admin y vendedor |
-| `request_photos` | solicitud, ruta en bucket privado, vencimiento | Solo URL firmada |
-| `price_rules` | tipo (permuta, reparación), modelo, variante, importe, vigencia, aprobado por | Admin. El cotizador ignora lo vencido |
-| `faqs`, `testimonials`, `business_settings` | Equivalen a los JSON de `content/` | Lectura pública, escritura admin |
-| `profiles` | usuario, rol (`admin`, `vendedor`) | Alta solo por admin |
-| `audit_log` | quién, qué, antes, después, cuándo | Lectura admin. Sin edición ni borrado |
-| `sync_runs` | fuente, inicio, fin, filas aceptadas y rechazadas, error | Admin |
+| `products` | Datos publicables, `origin` (propio, permuta, proveedor), estado, confirmación | Público: solo publicados, disponibles y vigentes, sin `origin`. Vendedor: lectura y estado. Admin: todo |
+| `product_internal`, `unit_costs` | Costo, fecha de compra, proveedor, IMEI, notas; gastos de cada unidad | Solo admin |
+| `product_photos` | Fotos reales por unidad | Público: las de equipos visibles |
+| `leads`, `interactions`, `consents` | Clientes, @usuario, origen, seguimiento; conversación; permisos | Admin y vendedor |
+| `requests` | Canjes y consultas técnicas, con su cotización | Admin y vendedor. La web solo inserta, por función |
+| `appointments`, `availability`, `blocked_days` | Agenda | Admin y vendedor; horarios, solo admin |
+| `trade_values`, `trade_deductions` | Tablas de toma, con vencimiento | Solo admin. La web recibe el total |
+| `repair_prices`, `repair_orders`, `repair_history` | Lista interna, órdenes y su avance | Admin y vendedor. El cliente ve su orden por token |
+| `repair_internal` | Costo de cada reparación | Solo admin |
+| `sales` | Ventas con comprobante, canje recibido, anulación | Admin y vendedor |
+| `sale_internal`, `expenses` | Gastos de cada venta y del negocio | Solo admin |
+| `events` | Clics de contacto, anónimos | Admin y vendedor |
+| `business_settings`, `faqs`, `testimonials` | Configuración y contenido | Público sin dirección; edita admin |
+| `profiles`, `audit_log` | Usuarios y auditoría | Admin |
+| esquema `private` | Contraseñas, sesiones, límites de envío, cola de avisos | Solo por funciones |
 
-- RLS activa en todas. Borrado lógico con `deleted_at` en productos.
-- Estados de un cliente: nuevo, pendiente de respuesta, en asesoramiento, cotizado, interesado, visita coordinada, seguimiento pendiente, venta confirmada, venta perdida, sin resultado conocido, postventa.
-- La clasificación de la auditoría histórica (venta probable, visita concretada, etc.) es otra taxonomía: va en su propia tabla en la Fase 4.
-- Todo listado de clientes muestra el @usuario; si falta, "no disponible".
-- Retención: definir plazos con asesoría legal antes de guardar datos personales.
+## Garantías que da la base, no la web
+- Un turno no se superpone con otro pendiente o confirmado.
+- Una venta exige equipo sin vender y comprobante. `vendido` y `venta-confirmada` no se pueden poner a mano.
+- La venta con canje crea la unidad recibida con su valor de toma como costo, en la misma operación. Anularla la da de baja; si ya se revendió, no deja anular.
+- La dirección solo sale con un turno confirmado.
+- Una cotización definitiva exige quién y cuándo revisó el equipo.
+- Costos, precios, estados y configuración quedan en `audit_log`. IMEI y contraseñas no se copian ahí.
+
+## Pendiente
+Plazos de retención, a definir con asesoría legal. La eliminación a pedido del cliente ya está (`erase_lead`).

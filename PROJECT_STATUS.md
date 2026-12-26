@@ -1,22 +1,42 @@
 # Estado del proyecto
 
-**Último estado verificado: 26/12/2026.** Lint, tipos, 30 pruebas unitarias, 61 en navegador y build en verde. Sin publicar.
+**Último estado verificado: 26/12/2026**, rama `claude/plataforma-comercial`. Sin publicar. Resultados de las pruebas en TESTING.md.
 
-## Completado (Fase 1)
-Portada, catálogo con filtros, fichas, plan canje, servicio técnico, asesor, preguntas, nosotros, contacto, legales (borrador), contacto contextualizado, SEO técnico y diseño adaptable.
+## Auditoría de funcionalidades
 
-## Límites actuales
-- **Las solicitudes no se guardan.** Existen cuando el cliente envía el mensaje, y la web se lo dice.
-- El catálogo de producción está vacío y se administra editando un archivo.
-- No hay panel, CRM, cotizador, medición ni integraciones.
+"Antes" es el estado al empezar esta etapa. "Con base" significa que funciona y está probado contra un Postgres real de prueba, pero **la base de producción todavía no existe**.
+
+| Funcionalidad | Antes | Ahora |
+|---|---|---|
+| Portada, fichas, asesor, preguntas, contacto | Funcional | Funcional; equipos más arriba y cita previa a la vista |
+| Catálogo y filtros | Funcional | Funcional, con presupuesto, uso, valor de toma y dinero disponible |
+| Compartir fichas, comparador, enlaces cortos de Instagram | Pendiente | Funcional |
+| Equipo elegido que acompaña la visita | Parcial (solo canje) | Funcional en canje, agenda, asesor y mensajes |
+| Mensajes de WhatsApp | Parcial | Parcial: **falta el número**. Mientras tanto, Instagram |
+| Guardar canjes y consultas técnicas | Simulada: armaba el mensaje y lo aclaraba | Con base. Sin base, sigue armando el mensaje |
+| Cotización preliminar | Pendiente | Con base. **Apagada hasta cargar tablas autorizadas** |
+| Agenda con confirmación | Pendiente | Con base. **Apagada hasta cargar horarios** |
+| Panel, roles y auditoría | Pendiente | Con base |
+| Indicadores, ventas, costos y rentabilidad | Pendiente | Con base |
+| Clientes, seguimientos y permisos | Pendiente | Con base |
+| Reparaciones con enlace privado | Pendiente | Con base |
+| Fotos reales por unidad | Pendiente | Con base: se suben desde el panel. Faltan las fotos |
+| Avisos a n8n | Pendiente | Requiere integración externa: código listo, nunca conectado |
+| WhatsApp Business Platform | Pendiente | Requiere integración externa: recibe avisos, no envía mensajes |
+| Google Calendar | Pendiente | Requiere integración externa: hoy, archivo `.ics` para el cliente |
+| Editar preguntas y testimonios desde el panel | Pendiente | **Pendiente**: se editan en `content/` |
+| Google Sheets, GA4, Meta, modelo de lenguaje | Pendiente | **Pendiente** |
+| Avisos automáticos al cliente | Pendiente | **Pendiente**: el equipo copia el enlace y lo manda |
 
 ## Bloquea la publicación (depende del responsable)
-1. Número de WhatsApp.
-2. Logo oficial. Hoy se muestra el nombre en texto y un ícono verde liso.
-3. Inventario aprobado con precios, garantía y fotos.
-4. Dirección u horarios, o la decisión de no publicarlos.
-5. Revisión legal de privacidad y términos.
-6. Dominio y cuenta de hosting.
+1. Dónde vive la base: Supabase (recomendado) o Base44, como Barbanaza.
+2. Número de WhatsApp.
+3. Logo oficial. Hoy se muestra el nombre en texto y un ícono verde liso.
+4. Inventario aprobado con precios, garantía y fotos.
+5. Dirección, horarios y si se publica San Justo.
+6. Tablas de canje y lista de reparaciones, para activar la cotización.
+7. Revisión legal de privacidad y términos.
+8. Dominio y cuenta de hosting (paga).
 
 También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_PENDIENTES.md, y el enlace linktr.ee/luzustore, que no se pudo abrir desde el entorno de desarrollo.
 
@@ -33,12 +53,13 @@ También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_
 El modelo es propio y genérico: disposición plausible, no la de un modelo de iPhone real. Para más realismo hace falta un modelo 3D con licencia o fotos de un desarme real del taller.
 
 ## Demo
-`npm run build:demo` empaqueta las páginas reales para verlas sin hosting. Los equipos y precios son ficticios y está avisado en pantalla. No reemplaza a la web: no tiene servidor ni aparece en buscadores.
+`npm run build:demo` empaqueta las páginas reales para verlas sin hosting. Equipos y precios ficticios, avisado en pantalla. Incluye el comparador; no incluye el panel ni guarda nada, porque no tiene servidor.
 
 ## Datos a verificar
 Las capacidades por modelo en `domain/iphone-models.ts` se cargaron por conocimiento general; solo las de iPhone 17 Pro, 17 Pro Max, Air y 18 Pro se contrastaron con resultados de búsqueda. Revisar contra support.apple.com.
 
 ## Próximos pasos
-1. Cargar los datos de arriba y publicar una vista previa, con autorización.
-2. Fase 2: el responsable autorizó un proyecto gratuito de Supabase el 26/12/2026. No se creó: falta conectar su cuenta. Después pidió hacerlo "como Barbanaza", que está en Base44; falta que confirme la plataforma.
-3. Hecho en la rama `claude/fase-2-base-de-datos`: migración con permisos por fila y 41 comprobaciones locales. Falta aplicarla, guardar solicitudes desde la web y el panel.
+1. Definir la plataforma de la base, crearla y aplicar las migraciones (DEPLOYMENT.md).
+2. Crear el usuario administrador y cargar configuración, stock y fotos.
+3. Vista previa con autorización, prueba con el responsable y publicación.
+4. Conectar n8n y WhatsApp Business. Editar preguntas y testimonios en el panel.

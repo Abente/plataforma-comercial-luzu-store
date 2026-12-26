@@ -2,10 +2,11 @@ import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import type { Business } from "@/domain/content";
 import { formatStorage } from "@/domain/iphone-models";
-import { CONDITION_LABEL, formatUsd, productTitle, type PublicProduct } from "@/domain/product";
+import { CONDITION_LABEL, formatUsd, productTitle, toSelection, type PublicProduct } from "@/domain/product";
 import { buildContact } from "@/services/contact";
 import { productMessage } from "@/services/messages";
 import { Battery } from "./battery";
+import { CompareToggle } from "./compare";
 import { ContactLink } from "./contact-link";
 import { ProductPhoto } from "./product-photo";
 
@@ -45,12 +46,14 @@ export function ProductCard({ product: p, business, origin, preload, headingLeve
           </div>
           <ContactLink
             contact={buildContact(business, productMessage(p, origin))}
+            select={toSelection(p)}
             label={`Consultar por ${productTitle(p)}`}
             className={buttonClass("secondary", "relative z-10 min-h-11! px-4! py-2!")}
           >
             Consultar
           </ContactLink>
         </div>
+        <CompareToggle slug={p.slug} title={productTitle(p)} />
       </div>
     </article>
   );

@@ -7,13 +7,16 @@ import type { ContactTarget } from "@/services/contact";
 
 interface Props {
   title: string;
+  /** Ya quedó guardada: el mensaje pasa a ser opcional. */
+  saved?: boolean;
+  reference?: string;
   contact: ContactTarget;
   children?: ReactNode;
   onRestart: () => void;
 }
 
-/** La solicitud todavía no llegó a Luzu: el texto no puede sugerir lo contrario. */
-export function ReadyToSend({ title, contact, children, onRestart }: Props) {
+/** Solo dice "recibimos" si la solicitud quedó guardada. Si no, avisa que falta mandarla. */
+export function ReadyToSend({ title, saved, reference, contact, children, onRestart }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   const app = contact.channel === "whatsapp" ? "WhatsApp" : "Instagram";
@@ -21,7 +24,9 @@ export function ReadyToSend({ title, contact, children, onRestart }: Props) {
     <div>
       <h2 ref={heading} tabIndex={-1} className="text-title outline-none">{title}</h2>
       <p className="mt-4 text-lg">
-        Falta un paso: envianos este mensaje por {app}. Hasta que no lo mandes, no nos llega.
+        {saved
+          ? `Tu número es ${reference}. Si querés adelantarlo o sumar fotos, mandanos también este mensaje por ${app}.`
+          : `Falta un paso: envianos este mensaje por ${app}. Hasta que no lo mandes, no nos llega.`}
         {contact.channel === "instagram" && " Al tocar el botón lo copiamos para que lo pegues en el chat."}
       </p>
       <pre tabIndex={0} aria-label="Mensaje para enviar" className="mt-6 max-h-80 overflow-auto whitespace-pre-wrap break-words rounded-control border border-line bg-white p-5 font-sans text-base">

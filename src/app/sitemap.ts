@@ -4,7 +4,7 @@ import { getPublicProducts } from "@/services/catalog";
 
 export const revalidate = 300;
 
-const PAGES = ["", "/equipos", "/plan-canje", "/servicio-tecnico", "/asesor", "/nosotros", "/preguntas-frecuentes", "/contacto"];
+const PAGES = ["", "/equipos", "/plan-canje", "/servicio-tecnico", "/asesor", "/comparar", "/agendar", "/nosotros", "/preguntas-frecuentes", "/contacto"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await getPublicProducts();

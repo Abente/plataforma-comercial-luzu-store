@@ -4,16 +4,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useForm, type DefaultValues } from "react-hook-form";
+import { compareHref } from "@/components/commerce/compare";
 import { ContactLink } from "@/components/commerce/contact-link";
 import { ProductPhoto } from "@/components/commerce/product-photo";
 import { Button, ButtonLink, buttonClass } from "@/components/ui/button";
 import type { Recommendation } from "@/domain/advisor";
-import { CONDITION_LABEL, formatUsd, productTitle } from "@/domain/product";
+import { CONDITION_LABEL, formatUsd, productTitle, toSelection } from "@/domain/product";
 import {
   advisorSchema, CONDITION_PREFERENCE, CONDITION_PREFERENCE_LABEL, IMPORTANCE, IMPORTANCE_LABEL,
   USE_LABEL, USES, type AdvisorRequest,
 } from "@/domain/requests";
 import { runAdvisor } from "@/services/actions";
+import { selectedProduct, track } from "@/components/commerce/visit";
 import type { ContactTarget } from "@/services/contact";
 import { ChoiceField, TextField, toOptions } from "./fields";
 import { Wizard, type WizardStep } from "./wizard";
@@ -73,6 +75,7 @@ export function AdvisorForm() {
         submitLabel="Ver recomendaciones"
         onSubmit={async (values) => {
           const response = await runAdvisor(values);
+          if (response.ok) track("advisor_completed", { origin: "asesor" });
           if (response.ok) setResult({ ...response, hasTradeIn: values.hasTradeIn === "si" });
           return response.ok;
         }}
@@ -107,14 +110,17 @@ function Results({ picks, contact, hasTradeIn, onRestart }: { picks: Recommendat
                 <Points title="A favor" items={pros} />
                 <Points title="Para tener en cuenta" items={cons} />
               </div>
-              <Link href={`/equipos/${p.slug}`} className="mt-5 inline-flex min-h-11 items-center font-semibold text-luzu underline underline-offset-4">Ver ficha completa</Link>
+              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                <ButtonLink href={hasTradeIn ? `/plan-canje?equipo=${p.slug}` : `/agendar?equipo=${p.slug}&motivo=compra`} onClick={() => selectedProduct.set(toSelection(p))} variant="secondary">{hasTradeIn ? "Elegirlo y cotizar el mío" : "Agendar para verlo"}</ButtonLink>
+                <Link href={`/equipos/${p.slug}`} className="inline-flex min-h-11 items-center font-semibold text-luzu underline underline-offset-4">Ver ficha completa</Link>
+              </div>
             </div>
           </li>
         ))}
       </ol>
       <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
         <ContactLink contact={contact} className={buttonClass("primary")}>Hablarlo con un asesor</ContactLink>
-        {hasTradeIn && <ButtonLink href="/plan-canje" variant="secondary">Cotizar mi iPhone</ButtonLink>}
+        {picks.length > 1 && <ButtonLink href={compareHref(picks.map(({ product }) => product.slug))} variant="secondary">Compararlos</ButtonLink>}
         <Button variant="ghost" onClick={onRestart}>Cambiar respuestas</Button>
       </div>
     </div>

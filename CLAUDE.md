@@ -19,17 +19,20 @@ LUZU_CONTEXT.md y BUSINESS_RULES_PENDIENTES.md no se versionan: el repositorio e
 - Proveedores, costos, márgenes e IMEI nunca llegan al navegador, a logs ni a fixtures.
 - No presentar a Luzu como distribuidor o servicio autorizado de Apple. No crear un logo sustituto: existe uno oficial.
 - No publicar, contratar servicios, enviar mensajes ni usar credenciales reales sin autorización expresa.
-- No decir "recibimos tu solicitud" mientras no se guarde en ningún lado (hoy no se guarda).
+- No decir "recibimos tu solicitud" mientras no se guarde en ningún lado (solo se guarda si hay base conectada: usar `saved`).
 
 ## Cómo está organizado
 - `content/`: datos editables (negocio, inventario, preguntas, testimonios) y los datos ficticios de demo.
 - `src/domain/`: reglas puras, sin Next ni red. La lógica comercial va acá, con test.
 - `src/repositories/`: de dónde salen los datos. `src/services/`: casos de uso. `src/components/`, `src/app/`: interfaz.
+- `src/app/(sitio)/`: web pública. `src/app/admin/`: panel. Toda lectura del panel pasa por `panel()` y toda escritura por `staffAction()`: exigen sesión y rol.
+- La base se consulta solo con `asPublic`, `asAccess` o `asStaff` (`src/repositories/db.ts`). Un cambio de esquema va en una migración nueva, con su prueba en `tests/db/`.
+- Sin `DATABASE_URL` la web tiene que seguir funcionando y no puede afirmar que guardó algo.
 - Todo inventario público pasa por `getPublicProducts()`; todo contacto saliente, por `buildContact()` + `<ContactLink>`.
 - Colores, tipografía y radios: tokens en `src/app/globals.css`. No usar hex sueltos.
 
 ## Antes de dar algo por terminado
-`npm run check` y `npm run test:e2e`. Mirar la pantalla en móvil y escritorio. Actualizar PROJECT_STATUS.md y CHANGELOG.md.
+`npm run check`, `npm run test:db` y `npm run test:e2e`. Mirar la pantalla en móvil y escritorio. Actualizar PROJECT_STATUS.md y CHANGELOG.md.
 
 ## Estilo de textos
 Español rioplatense con voseo, directo y cercano. Sin presión, sin falsa escasez, sin entusiasmo artificial.

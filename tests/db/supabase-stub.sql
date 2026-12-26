@@ -1,13 +1,11 @@
 -- Imita lo que Supabase trae de fábrica, incluidos sus permisos amplios por defecto:
--- así se prueba que la migración los cierra.
+-- así se prueba que la migración los cierra. luzu_app equivale a su usuario "postgres", que no es superusuario.
 create role anon nologin;
 create role authenticated nologin;
-create role service_role nologin bypassrls;
-create schema auth;
-create table auth.users (id uuid primary key);
-create function auth.uid() returns uuid language sql stable as
-  $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-grant usage on schema auth, public to anon, authenticated, service_role;
-grant execute on function auth.uid() to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+create role luzu_app login createrole bypassrls;
+grant all on schema public to luzu_app;
+grant create on database postgres to luzu_app;
+grant usage on schema public to anon, authenticated;
+alter default privileges for role luzu_app in schema public grant all on tables to anon, authenticated;
+alter default privileges for role luzu_app in schema public grant all on functions to anon, authenticated;
+grant anon to luzu_app;

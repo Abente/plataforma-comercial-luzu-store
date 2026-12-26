@@ -42,7 +42,14 @@ export function CatalogFilterBar({ fields, values, activeCount }: Props) {
   };
 
   const controls = (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 lg:grid-cols-7">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+      {values.toma && (
+        <label className="col-span-full block max-w-sm text-sm font-medium">
+          ¿Cuánto podés sumar a tu equipo? (USD)
+          <input type="hidden" name="toma" value={values.toma} />
+          <input name="aporte" inputMode="numeric" pattern="[0-9]*" maxLength={5} defaultValue={values.aporte ?? ""} onBlur={apply} className="mt-1.5 block h-12 w-full rounded-control border border-field bg-white px-3 text-base font-normal" />
+        </label>
+      )}
       {fields.map((f) => {
         const current = String(values[f.name] ?? "");
         return (
@@ -66,8 +73,8 @@ export function CatalogFilterBar({ fields, values, activeCount }: Props) {
   );
 
   return (
-    <form ref={form} action="/equipos" aria-label="Filtrar equipos" aria-busy={pending} className={`transition-opacity ${pending ? "opacity-60" : ""}`}>
-      <input type="checkbox" id="ver-filtros" className="peer sr-only lg:hidden" />
+    <form ref={form} action="/equipos" onSubmit={(e) => { e.preventDefault(); apply(); }} aria-label="Filtrar equipos" aria-busy={pending} className={`transition-opacity ${pending ? "opacity-60" : ""}`}>
+      <input type="checkbox" id="ver-filtros" defaultChecked={values.toma !== undefined} className="peer sr-only lg:hidden" />
       <label htmlFor="ver-filtros" className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full border border-field px-5 font-medium peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-leaf lg:hidden">
         <SlidersHorizontal aria-hidden className="size-5" />
         Filtrar y ordenar{activeCount > 0 && ` (${activeCount})`}

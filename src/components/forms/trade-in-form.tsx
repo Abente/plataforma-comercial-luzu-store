@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { useForm, useWatch, type DefaultValues } from "react-hook-form";
 import { formatStorage, getModel, OTHER_MODEL } from "@/domain/iphone-models";
 import { QUOTE_DISCLAIMER, QUOTE_STATUS_LABEL } from "@/domain/quote";
@@ -9,8 +10,12 @@ import {
   COSMETIC, COSMETIC_LABEL, PARTS, PARTS_LABEL, tradeInSchema, WORKS, WORKS_LABEL,
   YES_NO_UNSURE, YES_NO_UNSURE_LABEL, type TradeInRequest,
 } from "@/domain/requests";
-import { prepareTradeIn } from "@/services/actions";
-import { ChoiceField, SelectField, TextField, toOptions } from "./fields";
+import { SelectedSummary, useSelectedProduct } from "@/components/commerce/selected-product";
+import { campaign, customer, rememberCustomer, selectedProduct } from "@/components/commerce/visit";
+import { ButtonLink } from "@/components/ui/button";
+import { formatUsd, type Selection } from "@/domain/product";
+import { prepareTradeIn, type PreliminaryQuote } from "@/services/actions";
+import { ChoiceField, ContactFields, SelectField, TextField, toOptions } from "./fields";
 import { ModelOptions } from "./model-select";
 import { ReadyToSend } from "./ready-to-send";
 import { Wizard, type WizardStep } from "./wizard";
@@ -20,32 +25,43 @@ const UNDECIDED = "Todavía no sé";
 
 const DEFAULTS: DefaultValues<T> = {
   modelId: "", otherModel: "", storageGb: "", color: "", batteryPct: "", batteryUnknown: false,
-  replacedParts: [], otherIssues: "", desired: "", name: "",
+  replacedParts: [], otherIssues: "", desired: "", name: "", phone: "", instagram: "",
 };
 
 interface Props {
-  /** Equipos publicados, ya formateados para elegir. */
-  available: string[];
+  /** Equipos publicados que puede elegir. */
+  available: Selection[];
+  /** Slug que viene en el enlace. */
   preselected?: string;
+  saves: boolean;
 }
 
-export function TradeInForm({ available, preselected }: Props) {
+export function TradeInForm({ available, preselected, saves }: Props) {
   const [result, setResult] = useState<Extract<Awaited<ReturnType<typeof prepareTradeIn>>, { ok: true }>>();
   const form = useForm<T>({
     resolver: zodResolver(tradeInSchema),
-    defaultValues: { ...DEFAULTS, desired: preselected ?? "" },
+    defaultValues: DEFAULTS,
   });
   const { control, setValue } = form;
   const [modelId, batteryUnknown, repaired] = useWatch({ control, name: ["modelId", "batteryUnknown", "repaired"] });
+  const selected = useSelectedProduct(available, preselected);
+  // El equipo elegido manda sobre el campo: así no se vuelve a preguntar.
+  const selectedSku = selected?.sku;
+  useEffect(() => {
+    if (selectedSku) setValue("desired", selectedSku);
+    else if (available.some((p) => p.sku === form.getValues("desired"))) setValue("desired", "");
+  }, [selectedSku, setValue, form, available]);
   const model = getModel(modelId);
   const isOther = modelId === OTHER_MODEL;
   const works = toOptions(WORKS, WORKS_LABEL);
 
   if (result) {
     return (
-      <ReadyToSend title="Tu solicitud está lista" contact={result.contact} onRestart={() => { form.reset({ ...DEFAULTS, desired: preselected ?? "" }); setResult(undefined); }}>
+      <ReadyToSend title={result.saved ? "Recibimos tu solicitud" : "Tu solicitud está lista"} saved={result.saved} reference={result.reference} contact={result.contact} onRestart={() => { form.reset({ ...DEFAULTS, ...customer.get(), desired: selectedSku ?? "" }); setResult(undefined); }}>
+        {result.quote && <QuoteSummary quote={result.quote} />}
         <p><strong className="text-ink">Estado: {QUOTE_STATUS_LABEL[result.quoteStatus].toLowerCase()}.</strong> {QUOTE_DISCLAIMER}</p>
         <p>Si tenés fotos del equipo, mandalas en el mismo chat: ayudan a cotizar mejor.</p>
+        <p><Link href="/agendar?motivo=canje" className="font-medium text-luzu underline underline-offset-4">Agendá una visita</Link> para que lo revisemos.</p>
       </ReadyToSend>
     );
   }
@@ -120,16 +136,18 @@ export function TradeInForm({ available, preselected }: Props) {
       ),
     },
     {
-      title: "¿Qué te querés llevar?",
-      fields: ["desired", "name"],
+      title: selected ? "¿Con quién hablamos?" : "¿Qué te querés llevar?",
+      fields: ["desired", "name", "phone", "instagram"],
       content: (
         <>
-          <SelectField<T> name="desired" label="Equipo que te interesa" placeholder="Elegí una opción">
-            {available.map((label) => <option key={label}>{label}</option>)}
-            <option>{UNDECIDED}</option>
-            <option>Otro que no está publicado</option>
-          </SelectField>
-          <TextField<T> name="name" label="Tu nombre" autoComplete="given-name" maxLength={60} />
+          {!selected && (
+            <SelectField<T> name="desired" label="Equipo que te interesa" placeholder="Elegí una opción" onChange={(sku) => selectedProduct.set(available.find((p) => p.sku === sku) ?? null)}>
+              {available.map((p) => <option key={p.sku} value={p.sku}>{p.title}, {p.detail}: {formatUsd(p.priceUsd)}</option>)}
+              <option>{UNDECIDED}</option>
+              <option>Otro que no está publicado</option>
+            </SelectField>
+          )}
+          <ContactFields saves={saves} />
           <p className="text-soft">{QUOTE_DISCLAIMER}</p>
         </>
       ),
@@ -137,17 +155,41 @@ export function TradeInForm({ available, preselected }: Props) {
   ];
 
   return (
+    <>
+    {selected && <SelectedSummary product={selected} available={available} note="Vas a pagar la diferencia entre este precio y lo que valga tu equipo." />}
     <Wizard
       form={form}
       steps={steps}
       draftKey="luzu:canje"
-      overrides={preselected ? { desired: preselected } : undefined}
-      submitLabel="Preparar solicitud"
+      submitLabel={saves ? "Enviar solicitud" : "Preparar solicitud"}
       onSubmit={async (values) => {
-        const response = await prepareTradeIn(values);
-        if (response.ok) setResult(response);
+        const response = await prepareTradeIn({ ...values, desired: selectedSku ?? values.desired }, campaign.get());
+        if (response.ok) {
+          rememberCustomer(values);
+          setResult(response);
+        }
         return response.ok;
       }}
     />
+    </>
+  );
+}
+
+/** Al cliente se le muestra el valor de toma y la diferencia, nunca cómo se calculó. */
+function QuoteSummary({ quote: { takeUsd, desired } }: { quote: PreliminaryQuote }) {
+  const difference = desired?.differenceUsd ?? 0;
+  return (
+    <div className="rounded-panel bg-tint p-6 text-ink" data-testid="cotizacion">
+      <p className="font-semibold">Estimación para tu equipo</p>
+      <p className="mt-1 text-title tabular-nums">{formatUsd(takeUsd)}</p>
+      {desired && (
+        <p className="mt-2 text-lg">
+          {difference > 0
+            ? <>Para llevarte el {desired.title} ({formatUsd(desired.priceUsd)}) tendrías que sumar <strong>{formatUsd(difference)}</strong>.</>
+            : <>Alcanza para el {desired.title} ({formatUsd(desired.priceUsd)}). Cómo resolver el saldo a favor lo vemos con vos.</>}
+        </p>
+      )}
+      <ButtonLink href={`/equipos?toma=${takeUsd}`} variant="secondary" className="mt-5">Ver qué me alcanza</ButtonLink>
+    </div>
   );
 }

@@ -6,7 +6,9 @@ import { loadInventory } from "@/repositories/inventory";
 
 /** Única puerta de salida del inventario hacia páginas y acciones públicas. */
 export const getPublicProducts = cache(async (): Promise<PublicProduct[]> => {
-  const policy = { now: new Date(), maxAgeHours: env.inventoryMaxAgeHours };
+  // Con base, la vigencia se configura en el panel y la aplica la propia base.
+  const maxAgeHours = env.inventorySource === "database" ? Number.POSITIVE_INFINITY : env.inventoryMaxAgeHours;
+  const policy = { now: new Date(), maxAgeHours };
   try {
     return (await loadInventory()).filter((r) => isPubliclyVisible(r, policy)).map(toPublicProduct);
   } catch (error) {

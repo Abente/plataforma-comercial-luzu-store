@@ -2,23 +2,33 @@
 
 ```
 content/*.json ─┐
-demo (no prod) ─┼─> repositories ──> services ──> páginas y server actions ──> navegador
-Supabase (F2) ──┘    valida filas     filtra lo       (solo PublicProduct)
-Sheets (F3)                           publicable
+demo (no prod) ─┼─> repositories ──> services ──> sitio público ──> navegador
+Postgres ───────┤    valida filas     filtra lo       (solo PublicProduct)
+                │                     publicable
+                └─> repositories/panel ──> services/panel ──> /admin (con sesión y rol)
                           domain/ = reglas puras usadas por todas las capas
 ```
 
-- **domain**: modelos de iPhone, publicación, filtros, asesor, esquemas de formularios. Sin red ni framework.
-- **repositories**: una fuente activa por entorno (`INVENTORY_SOURCE`). Sumar otra es agregar una entrada en `SOURCES`.
-- **services**: `getPublicProducts()` es la única salida del inventario. Las acciones validan de nuevo en el servidor.
+- **domain**: modelos, publicación, filtros, asesor, comparador, cotización, indicadores, fechas, formularios. Sin red ni framework.
+- **repositories**: `db.ts` es la única conexión. Cada consulta corre en una transacción con un rol mínimo: `luzu_publico`, `luzu_equipo` o `luzu_acceso`.
+- **services**: `getPublicProducts()` es la única salida del inventario hacia la web. `panel()` y `staffAction()` son las únicas entradas al panel: exigen sesión y rol.
+- **app**: `(sitio)/` es la web; `admin/` el panel; `api/` la medición y las integraciones.
+
+Sin `DATABASE_URL` la web funciona igual que en la Fase 1: arma mensajes, no guarda nada y lo dice. `/admin` no existe.
+
+## Continuidad de la visita
+`components/commerce/visit.ts` recuerda en `sessionStorage` el equipo elegido, los que se comparan, los datos de contacto ya escritos y la campaña. Se borra al cerrar la pestaña. El equipo se vuelve a validar contra el catálogo: si se vendió, deja de aparecer.
+
+## Contabilidad de una unidad
+Costo final = costo o valor de toma + reparaciones + acondicionamiento + gastos. El canje entra como parte del precio de la venta y como costo del equipo recibido; no se resta de la ganancia. Lo de proveedores no suma capital. Los indicadores se calculan en la función `metrics()` de la base.
 
 ## Separación para la IA (Fase 4)
 | Capa | Hoy |
 |---|---|
 | Conocimiento permanente | `domain/iphone-models.ts`, FAQ |
 | Información dinámica | inventario, vía `services/catalog` |
-| Datos personales | no se guardan; Fase 2 en tablas con RLS |
-| Reglas autorizadas | BUSINESS_RULES.md, `domain/` |
+| Datos personales | `leads`, `requests`, `appointments`, con permisos por fila |
+| Reglas autorizadas | BUSINESS_RULES.md, `domain/`, tablas de canje y reparación del panel |
 | Decisión humana | cotizaciones, excepciones, cierre |
 
 El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un modelo de lenguaje podrá redactar sobre ese resultado, nunca elegir ni alterar precios.
@@ -29,14 +39,18 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 |---|---|
 | Sin Cache Components de Next 16; ISR de 5 min con tope de 10 | Una ficha vendida debe responder 404 real, y no puede servirse una copia vieja tras horas sin visitas |
 | Sin Framer Motion | Las demás animaciones son CSS; menos JavaScript en móvil |
-| Sin shadcn/ui por ahora | `<dialog>`, `<details>` y radios nativos cubren la Fase 1. Reevaluar para el panel |
+| Sin shadcn/ui | Los controles nativos alcanzan, también en el panel, y abren el selector propio del celular |
 | Filtros en la URL | Se comparten, sobreviven a la recarga y funcionan sin JavaScript |
 | Filtro "Disponibilidad" omitido | El catálogo solo contiene disponibles: el filtro tendría una sola opción |
-| Fotos de clientes por el chat | No hay almacenamiento privado hasta la Fase 2; subirlas antes sería inseguro |
-| Teléfono y @usuario no se piden | La conversación ya llega desde la cuenta del cliente. Se incorporan con el CRM |
+| Fotos de clientes por el chat | No hay almacenamiento privado para ellas todavía |
+| Teléfono y @usuario se piden solo si hay base, y son opcionales | Sin guardar la solicitud no sirven: la conversación llega desde la cuenta del cliente |
 | Asesor adelantado de la Fase 3 | La portada lo necesita y son reglas simples sobre el inventario |
 | Instagram si no hay WhatsApp | El número está pendiente. Instagram no admite texto precargado: se copia al portapapeles |
-| `/admin` responde 404 | Un panel sin autenticación sería peor que ninguno. Fase 2 |
+| Postgres común, sin SDK de Supabase | Sirve en Supabase o en cualquier otro Postgres. El navegador nunca habla con la base |
+| Sesión propia: scrypt y token opaco en cookie `httpOnly` | Dos o tres usuarios sin registro público. No depende del proveedor de la base |
+| Fotos de producto en la base, WebP de hasta 1400 px | Son pocas y livianas; evita otro servicio. Pasarlas a un almacenamiento si superan unos cientos |
+| Turnos sin superposición garantizados por la base | Una restricción de exclusión no tiene carreras; un control en código, sí |
+| Avisos por cola (`outbox`) | Si n8n está caído no se pierde nada ni se frena al cliente |
 | Imágenes propias en 3D | No hay fotos autorizadas. Teléfonos genéricos, sin logo. Fuente en `tools/render/` |
 | Desarme: secuencia de 100 cuadros en canvas, no GLB con Three.js | Luz, sombras y reflejos ya calculados, sin WebGL ni 3D en tiempo real en celulares modestos. Dos encuadres: apaisado y vertical |
 | Desarme: `position: sticky` y ScrollTrigger solo para el progreso | El alto está reservado por CSS: sin saltos de layout ni scroll intervenido. GSAP se descarga recién cerca de la sección |

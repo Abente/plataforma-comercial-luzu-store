@@ -14,8 +14,17 @@ const modelFields = {
   otherModel: text(60),
 };
 
+const phoneDigits = (v: string) => v.replace(/\D/g, "").length;
+export const phoneSchema = text(25).refine((v) => phoneDigits(v) >= 10 && phoneDigits(v) <= 13, "Escribí el celular con código de área, por ejemplo 11 2345 6789");
+/** Se acepta con @ o pegado como enlace; se guarda solo el usuario. */
+export const instagramSchema = text(80)
+  .transform((v) => v.replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[/?].*$/, ""))
+  .refine((v) => v === "" || /^[A-Za-z0-9._]{1,30}$/.test(v), "Revisá el usuario: solo letras, números, puntos y guiones bajos");
+
 const contactFields = {
   name: text(60).min(2, "Decinos tu nombre"),
+  phone: z.union([z.literal(""), phoneSchema]),
+  instagram: instagramSchema,
 };
 
 /**
@@ -175,3 +184,14 @@ export const advisorSchema = z.object({
   hasTradeIn: z.enum(["si", "no"], requiredChoice),
 });
 export type AdvisorRequest = z.infer<typeof advisorSchema>;
+
+// ---------- Agenda ----------
+
+export const bookingSchema = z.object({
+  name: contactFields.name,
+  phone: phoneSchema,
+  reason: z.enum(["compra", "canje", "servicio", "retiro"], requiredChoice),
+  starts: z.iso.datetime({ offset: true, error: "Elegí un horario" }),
+  sku: text(40),
+});
+export type BookingRequest = z.infer<typeof bookingSchema>;

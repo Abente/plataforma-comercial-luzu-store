@@ -9,7 +9,7 @@ import { productMessage, tradeInMessage } from "@/services/messages";
 const valid: TradeInRequest = {
   modelId: "iphone-13", otherModel: "", storageGb: "128", color: "", batteryUnknown: false, batteryPct: "86",
   cosmetic: "detalles-leves", screen: "funciona", biometrics: "funciona", cameras: "funciona", charging: "falla",
-  repaired: "si", replacedParts: ["bateria"], otherIssues: "", desired: "Todavía no sé", name: "Ana",
+  repaired: "si", replacedParts: ["bateria"], otherIssues: "", desired: "Todavía no sé", name: "Ana", phone: "", instagram: "",
 };
 const errorsIn = (schema: typeof tradeInSchema | typeof repairSchema, data: unknown) =>
   new Set(schema.safeParse(data).error?.issues.map((i) => String(i.path[0])));
