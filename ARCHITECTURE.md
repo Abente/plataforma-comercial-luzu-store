@@ -52,7 +52,4 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Turnos sin superposición garantizados por la base | Una restricción de exclusión no tiene carreras; un control en código, sí |
 | Avisos por cola (`outbox`) | Si n8n está caído no se pierde nada ni se frena al cliente |
 | Imágenes propias en 3D | No hay fotos autorizadas. Teléfonos genéricos, sin logo. Fuente en `tools/render/` |
-| Desarme: secuencia de 100 cuadros en canvas, no GLB con Three.js | Luz, sombras y reflejos ya calculados, sin WebGL ni 3D en tiempo real en celulares modestos. Dos encuadres: apaisado y vertical |
-| Desarme: `position: sticky` y ScrollTrigger solo para el progreso | El alto está reservado por CSS: sin saltos de layout ni scroll intervenido. GSAP se descarga recién cerca de la sección |
-| Desarme: solo se descomprimen los cuadros cercanos | Los 100 descomprimidos ocuparían unos 500 MB de memoria |
 | Tipografía Host Grotesk local (licencia OFL) | Sin pedidos a terceros |

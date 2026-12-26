@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { RepairForm } from "@/components/forms/repair-form";
 import { PageIntro } from "@/components/layout/page-intro";
 import { env } from "@/config/env";
 import { FAULTS } from "@/domain/requests";
-import serviceImage from "../../../../public/img/servicio.webp";
 
 export const metadata: Metadata = {
   title: "Servicio técnico de iPhone: batería, pantalla y diagnóstico",
@@ -31,8 +29,7 @@ export default async function ServicePage({ searchParams }: PageProps<"/servicio
           <RepairForm preselected={FAULTS.find((f) => f === falla)} saves={env.hasDatabase} />
         </div>
         <aside>
-          <Image src={serviceImage} alt="" sizes="(min-width: 1024px) 28rem, 90vw" className="hidden w-full lg:block" />
-          <dl className="grid gap-5 lg:mt-8">
+          <dl className="grid gap-5">
             {INFO.map(([term, text]) => (
               <div key={term}>
                 <dt className="text-lg font-semibold">{term}</dt>

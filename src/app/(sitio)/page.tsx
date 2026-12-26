@@ -5,7 +5,6 @@ import Link from "next/link";
 import { EmptyStock } from "@/components/commerce/empty-stock";
 import { FaqList } from "@/components/commerce/faq-list";
 import { ProductCard } from "@/components/commerce/product-card";
-import { Teardown } from "@/components/teardown/teardown";
 import { ButtonLink } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
@@ -189,11 +188,11 @@ export default async function HomePage() {
       </section>
 
       <section>
-        <Teardown>
-          <h2 className="text-title">Servicio técnico para tu iPhone</h2>
-        </Teardown>
-        <div className="shell grid gap-x-16 gap-y-8 pb-[clamp(4.5rem,9vw,8.5rem)] pt-10 lg:grid-cols-[1fr_1.5fr]">
-          <p className="max-w-lg text-lg text-soft">Elegí lo que más se parece a tu problema. El presupuesto lo confirmamos después de revisar el equipo.</p>
+        <div className="shell section grid gap-x-16 gap-y-8 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <h2 className="text-title">Servicio técnico para tu iPhone</h2>
+            <p className="mt-5 max-w-lg text-lg text-soft">Elegí lo que más se parece a tu problema. El presupuesto lo confirmamos después de revisar el equipo.</p>
+          </div>
           <ul className="border-t border-line">
             {SERVICES.map((s) => (
               <li key={s.fault} className="border-b border-line">

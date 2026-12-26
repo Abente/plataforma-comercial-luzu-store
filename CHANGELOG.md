@@ -1,7 +1,6 @@
 # Cambios
 
 ## Sin publicar
-- Portada, servicio técnico: el equipo se desarma con el scroll y se arma al subir. Secuencia 3D propia, con versión quieta para movimiento reducido.
 - Demo navegable sin servidor (`tools/demo`), para mostrar el sitio antes de publicarlo.
 - Panel privado: tareas del día, indicadores con comparación, inventario con costos y fotos, ventas con canje, gastos, clientes, turnos, reparaciones y configuración. Roles de administrador y vendedor.
 - La web guarda solicitudes, estima canjes con tablas autorizadas y toma turnos cuando hay base conectada.

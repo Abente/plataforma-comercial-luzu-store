@@ -37,8 +37,6 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
-      // Carpeta con versión en el nombre: su contenido nunca cambia.
-      { source: "/img/desarme/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
       // Enlaces privados: ni se indexan ni viajan como referencia a otros sitios.
       ...["/turno/:path*", "/reparacion/:path*", "/admin/:path*"].map((source) => ({
         source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }, { key: "Referrer-Policy", value: "no-referrer" }],

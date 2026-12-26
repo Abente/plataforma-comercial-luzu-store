@@ -35,18 +35,6 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Desarme con scroll: solo con JavaScript, sin movimiento reducido y con alto suficiente. Si no, imagen quieta. */
-@custom-variant desarme {
-  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 32rem) {
-    @slot;
-  }
-}
-@custom-variant max-desarme {
-  @media not ((prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 32rem)) {
-    @slot;
-  }
-}
-
 @layer base {
   html {
     scroll-padding-top: 5rem;

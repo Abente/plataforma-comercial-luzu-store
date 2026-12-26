@@ -40,7 +40,7 @@ await build({
   tsconfig: path.join(root, "tsconfig.json"),
   define: {
     "process.env.NODE_ENV": '"production"',
-    "process.env": JSON.stringify({ APP_ENV: "preview", INVENTORY_SOURCE: "demo", ASSET_BASE: "." }),
+    "process.env": JSON.stringify({ APP_ENV: "preview", INVENTORY_SOURCE: "demo" }),
   },
   // Con plugin y no con "alias": json-ld se importa por la ruta "@/", que resuelve tsconfig.
   plugins: [{

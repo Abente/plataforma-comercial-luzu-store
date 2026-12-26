@@ -13,14 +13,14 @@ npx playwright test --project=panel   # solo una: levanta únicamente su servido
 - **Base:** 100 comprobaciones de permisos, turnos, ventas, canjes, anulaciones e indicadores.
 - **E2E en modo producción:** nada ficticio visible, 404 en fichas inexistentes y `/admin`, robots, sitemap, cabeceras.
 
-Última corrida completa, 26/12/2026: 47 unitarias, 100 de base y 108 en navegador, todas en verde.
+Última corrida completa, 26/12/2026: 43 unitarias, 100 de base y 99 en navegador, todas en verde.
 
 ## Lighthouse
-Móvil simulado, servidor local, build de demostración, 26/12/2026, con el desarme ya incluido:
+Móvil simulado, servidor local, build de demostración, 26/12/2026:
 
 | Página | Rendimiento | Accesibilidad | LCP | CLS | TBT |
 |---|---|---|---|---|---|
-| `/` (tres corridas) | 94, 95 y 97 | 100 | 3,0, 2,9 y 2,6 s | 0 | 70 ms |
+| `/` (tres corridas) | 94, 95 y 95 | 100 | 2,8, 2,5 y 2,9 s | 0 | 90 a 180 ms |
 | `/equipos` | 98 | 100 | 2,3 s | 0 | 90 ms |
 | `/plan-canje` | 95 | 100 | 2,7 s | 0 | 110 ms |
 
