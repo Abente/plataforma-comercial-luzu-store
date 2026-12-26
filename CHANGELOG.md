@@ -1,6 +1,7 @@
 # Cambios
 
 ## Sin publicar
+- Demo navegable sin servidor (`tools/demo`), para mostrar el sitio antes de publicarlo.
 - Primera migración de la base de datos, con permisos por rol, auditoría y pruebas locales. La web todavía no la usa.
 
 ## 0.1.0 (26/12/2026)

@@ -28,6 +28,9 @@ También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_
 | Hay logo oficial | Se quitó el ícono provisorio con letra |
 | Asesor: Fase 3 en ambos | Se adelantó la versión por reglas |
 
+## Demo
+`npm run build:demo` empaqueta las páginas reales para verlas sin hosting. Los equipos y precios son ficticios y está avisado en pantalla. No reemplaza a la web: no tiene servidor ni aparece en buscadores.
+
 ## Datos a verificar
 Las capacidades por modelo en `domain/iphone-models.ts` se cargaron por conocimiento general; solo las de iPhone 17 Pro, 17 Pro Max, Air y 18 Pro se contrastaron con resultados de búsqueda. Revisar contra support.apple.com.
 

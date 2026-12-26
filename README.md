@@ -16,6 +16,7 @@ npm run dev        # http://localhost:3000
 | Comando | Qué hace |
 |---|---|
 | `npm run check` | lint, tipos, tests unitarios y build |
+| `npm run build:demo` | arma en `dist-demo/` una demo navegable sin servidor, con equipos ficticios |
 | `npm run test:e2e` | pruebas en navegador (móvil, tablet, escritorio y modo producción) |
 | `npm run build && npm start` | versión de producción: usa `content/inventory.json`, sin datos ficticios |
 
