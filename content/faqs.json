@@ -1,0 +1,68 @@
+[
+  {
+    "id": "como-comprar",
+    "topic": "Compra",
+    "question": "¿Cómo compro un equipo?",
+    "answer": "Elegís el equipo en el catálogo y nos escribís desde su ficha. Confirmamos que siga disponible, te respondemos lo que necesites y coordinamos un día y horario para que lo veas en persona."
+  },
+  {
+    "id": "reserva",
+    "topic": "Compra",
+    "question": "Si consulto por un equipo, ¿queda reservado?",
+    "answer": "No. Consultar no reserva el equipo. La disponibilidad se confirma cuando hablamos con vos."
+  },
+  {
+    "id": "medios-de-pago",
+    "topic": "Pago",
+    "question": "¿Qué medios de pago aceptan?",
+    "answer": "Podés pagar en dólares o en pesos argentinos. Las condiciones y la cotización del día las confirmamos por mensaje antes de cerrar la compra."
+  },
+  {
+    "id": "cuotas",
+    "topic": "Pago",
+    "question": "¿Tienen cuotas?",
+    "answer": "Por el momento no trabajamos con cuotas. Si querés bajar el monto a pagar, podés entregar tu iPhone como parte de pago."
+  },
+  {
+    "id": "plan-canje",
+    "topic": "Plan canje",
+    "question": "¿Cómo funciona el plan canje?",
+    "answer": "Nos contás qué iPhone tenés y en qué estado está. Una persona del equipo lo evalúa y te pasa una cotización. Después revisamos el equipo en persona y, si está todo como lo describiste, pagás solo la diferencia."
+  },
+  {
+    "id": "canje-con-fallas",
+    "topic": "Plan canje",
+    "question": "¿Puedo entregar un iPhone con fallas?",
+    "answer": "Contanos qué le pasa en el formulario y lo evaluamos. Una falla puede cambiar el valor de la cotización o hacer que no podamos tomarlo."
+  },
+  {
+    "id": "nuevos-y-usados",
+    "topic": "Equipos",
+    "question": "¿Cuál es la diferencia entre un equipo nuevo y uno usado?",
+    "answer": "Cada ficha indica la condición. En los usados informamos el porcentaje de batería, el estado estético y las reparaciones que correspondan, para que sepas qué estás comprando antes de venir."
+  },
+  {
+    "id": "bateria",
+    "topic": "Equipos",
+    "question": "¿Qué significa el porcentaje de batería?",
+    "answer": "Es la capacidad máxima que conserva la batería respecto de cuando era nueva. Lo ves en tu iPhone en Configuración, Batería. Cuanto más alto, más dura cada carga."
+  },
+  {
+    "id": "garantia",
+    "topic": "Garantía",
+    "question": "¿Los equipos tienen garantía?",
+    "answer": "La garantía que corresponde a cada equipo figura en su ficha. Si tenés dudas sobre qué cubre, consultanos antes de comprar."
+  },
+  {
+    "id": "atencion-presencial",
+    "topic": "Atención",
+    "question": "¿Puedo ir a ver un equipo?",
+    "answer": "Sí. La atención presencial es con cita previa: escribinos y coordinamos día y horario."
+  },
+  {
+    "id": "servicio-tecnico",
+    "topic": "Servicio técnico",
+    "question": "¿Reparan iPhones?",
+    "answer": "Sí. Cambiamos baterías y pantallas, resolvemos problemas de carga y hacemos diagnóstico de otras fallas. El presupuesto depende del modelo y de lo que encontremos al revisarlo."
+  }
+]

@@ -1,0 +1,177 @@
+import { z } from "./zod";
+import { getModel, OTHER_MODEL } from "./iphone-models";
+
+/** Esquemas compartidos por cliente y servidor. El servidor siempre vuelve a validar. */
+
+const requiredChoice = "Elegí una opción";
+const text = (max: number) => z.string().trim().max(max, `Máximo ${max} caracteres`);
+
+const modelFields = {
+  modelId: z
+    .string()
+    .min(1, "Elegí tu modelo")
+    .refine((id) => id === OTHER_MODEL || getModel(id) !== undefined, "Elegí un modelo de la lista"),
+  otherModel: text(60),
+};
+
+const contactFields = {
+  name: text(60).min(2, "Decinos tu nombre"),
+};
+
+/**
+ * Zod saltea los refinamientos de un objeto si algún campo ya falló. En un formulario
+ * por pasos los campos siguientes siempre están incompletos, así que las reglas
+ * condicionales tienen que correr igual para mostrar el error en su paso.
+ */
+const rule = (path: string, message: string) => ({ path: [path], message, when: () => true });
+
+const otherModelNamed = (d: { modelId?: string; otherModel?: string }) =>
+  d.modelId !== OTHER_MODEL || (d.otherModel ?? "").trim().length >= 2;
+
+// ---------- Plan canje ----------
+
+export const COSMETIC = ["como-nuevo", "detalles-leves", "marcas-visibles", "golpes-o-roturas"] as const;
+export const COSMETIC_LABEL: Record<(typeof COSMETIC)[number], string> = {
+  "como-nuevo": "Como nuevo",
+  "detalles-leves": "Detalles leves",
+  "marcas-visibles": "Marcas visibles",
+  "golpes-o-roturas": "Golpes o roturas",
+};
+
+export const WORKS = ["funciona", "falla", "no-se"] as const;
+export const WORKS_LABEL: Record<(typeof WORKS)[number], string> = {
+  funciona: "Funciona bien",
+  falla: "Tiene fallas",
+  "no-se": "No sé",
+};
+
+export const YES_NO_UNSURE = ["no", "si", "no-se"] as const;
+export const YES_NO_UNSURE_LABEL: Record<(typeof YES_NO_UNSURE)[number], string> = {
+  no: "No",
+  si: "Sí",
+  "no-se": "No sé",
+};
+
+export const PARTS = ["bateria", "pantalla", "camaras", "tapa-trasera", "carga", "otro"] as const;
+export const PARTS_LABEL: Record<(typeof PARTS)[number], string> = {
+  bateria: "Batería",
+  pantalla: "Pantalla",
+  camaras: "Cámaras",
+  "tapa-trasera": "Tapa trasera",
+  carga: "Pin de carga",
+  otro: "Otra pieza",
+};
+
+const works = z.enum(WORKS, requiredChoice);
+
+export const tradeInSchema = z
+  .object({
+    ...modelFields,
+    ...contactFields,
+    storageGb: z.string().min(1, "Elegí la capacidad"),
+    color: text(40),
+    batteryUnknown: z.boolean(),
+    batteryPct: z.string().trim(),
+    cosmetic: z.enum(COSMETIC, requiredChoice),
+    screen: works,
+    biometrics: works,
+    cameras: works,
+    charging: works,
+    repaired: z.enum(YES_NO_UNSURE, requiredChoice),
+    replacedParts: z.array(z.enum(PARTS)),
+    otherIssues: text(400),
+    desired: text(80).min(1, "Elegí un equipo o marcá que todavía no sabés"),
+  })
+  .refine(otherModelNamed, rule("otherModel", "Escribí qué modelo es"))
+  .refine(
+    (d) => {
+      const model = getModel(d.modelId);
+      return !d.storageGb || d.storageGb === "no-se" || !model || model.storagesGb.includes(Number(d.storageGb));
+    },
+    rule("storageGb", "Elegí la capacidad"),
+  )
+  .refine(
+    (d) => {
+      const pct = Number(d.batteryPct);
+      return d.batteryUnknown || (/^\d{1,3}$/.test(d.batteryPct) && pct >= 1 && pct <= 100);
+    },
+    rule("batteryPct", "Ingresá un número entre 1 y 100, o marcá que no lo sabés"),
+  )
+  .refine(
+    (d) => d.repaired !== "si" || d.replacedParts?.length > 0,
+    rule("replacedParts", "Marcá al menos una pieza"),
+  );
+export type TradeInRequest = z.infer<typeof tradeInSchema>;
+
+// ---------- Servicio técnico ----------
+
+export const FAULTS = [
+  "bateria",
+  "pantalla",
+  "carga",
+  "camara",
+  "audio",
+  "no-enciende",
+  "otra",
+  "no-se",
+] as const;
+export const FAULT_LABEL: Record<(typeof FAULTS)[number], string> = {
+  bateria: "Batería",
+  pantalla: "Pantalla",
+  carga: "No carga bien",
+  camara: "Cámara",
+  audio: "Audio o micrófono",
+  "no-enciende": "No enciende",
+  otra: "Otra falla",
+  "no-se": "No sé qué tiene",
+};
+
+export const repairSchema = z
+  .object({
+    ...modelFields,
+    ...contactFields,
+    fault: z.enum(FAULTS, requiredChoice),
+    symptoms: text(600).min(10, "Contanos un poco más: qué hace, desde cuándo"),
+    physicalDamage: z.enum(YES_NO_UNSURE, requiredChoice),
+    liquid: z.enum(YES_NO_UNSURE, requiredChoice),
+    repaired: z.enum(YES_NO_UNSURE, requiredChoice),
+    previousRepairs: text(300),
+  })
+  .refine(otherModelNamed, rule("otherModel", "Escribí qué modelo es"));
+export type RepairRequest = z.infer<typeof repairSchema>;
+
+// ---------- Asesor ----------
+
+export const USES = ["redes-y-fotos", "trabajo", "juegos-y-video", "uso-diario"] as const;
+export const USE_LABEL: Record<(typeof USES)[number], string> = {
+  "uso-diario": "Uso diario",
+  "redes-y-fotos": "Redes y fotos",
+  trabajo: "Trabajo",
+  "juegos-y-video": "Juegos y video",
+};
+export const IMPORTANCE = ["poca", "media", "mucha"] as const;
+export const IMPORTANCE_LABEL: Record<(typeof IMPORTANCE)[number], string> = {
+  poca: "Poco",
+  media: "Más o menos",
+  mucha: "Mucho",
+};
+export const CONDITION_PREFERENCE = ["indistinto", "nuevo", "usado"] as const;
+export const CONDITION_PREFERENCE_LABEL: Record<(typeof CONDITION_PREFERENCE)[number], string> = {
+  indistinto: "Me da igual",
+  nuevo: "Nuevo",
+  usado: "Usado",
+};
+
+export const advisorSchema = z.object({
+  budgetUsd: z
+    .string()
+    .trim()
+    .regex(/^\d{2,5}$/, "Ingresá un monto en dólares, solo números"),
+  use: z.enum(USES, requiredChoice),
+  camera: z.enum(IMPORTANCE, requiredChoice),
+  battery: z.enum(IMPORTANCE, requiredChoice),
+  condition: z.enum(CONDITION_PREFERENCE, requiredChoice),
+  minStorageGb: z.enum(["0", "128", "256", "512"], requiredChoice),
+  hasTradeIn: z.enum(["si", "no"], requiredChoice),
+});
+export type AdvisorRequest = z.infer<typeof advisorSchema>;

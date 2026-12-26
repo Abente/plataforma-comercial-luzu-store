@@ -1,0 +1,36 @@
+# Estado del proyecto
+
+**Último estado verificado: 26/12/2026.** Lint, tipos, 30 pruebas unitarias, 61 en navegador y build en verde. Sin publicar.
+
+## Completado (Fase 1)
+Portada, catálogo con filtros, fichas, plan canje, servicio técnico, asesor, preguntas, nosotros, contacto, legales (borrador), contacto contextualizado, SEO técnico y diseño adaptable.
+
+## Límites actuales
+- **Las solicitudes no se guardan.** Existen cuando el cliente envía el mensaje, y la web se lo dice.
+- El catálogo de producción está vacío y se administra editando un archivo.
+- No hay panel, CRM, cotizador, medición ni integraciones.
+
+## Bloquea la publicación (depende del responsable)
+1. Número de WhatsApp.
+2. Logo oficial. Hoy se muestra el nombre en texto y un ícono verde liso.
+3. Inventario aprobado con precios, garantía y fotos.
+4. Dirección u horarios, o la decisión de no publicarlos.
+5. Revisión legal de privacidad y términos.
+6. Dominio y cuenta de hosting.
+
+También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_PENDIENTES.md, y el enlace linktr.ee/luzustore, que no se pudo abrir desde el entorno de desarrollo.
+
+## Contraste entre el prompt maestro y LUZU_CONTEXT.md
+| Tema | Resolución |
+|---|---|
+| El contexto prioriza una landing funcional, no todas las fases | Se cerró la Fase 1 antes de abrir la 2 |
+| San Justo solo si se confirma | Se publica "Zona Oeste, Buenos Aires". Al cargar `locality`, cambia en títulos y datos estructurados |
+| Hay logo oficial | Se quitó el ícono provisorio con letra |
+| Asesor: Fase 3 en ambos | Se adelantó la versión por reglas |
+
+## Datos a verificar
+Las capacidades por modelo en `domain/iphone-models.ts` se cargaron por conocimiento general; solo las de iPhone 17 Pro, 17 Pro Max, Air y 18 Pro se contrastaron con resultados de búsqueda. Revisar contra support.apple.com.
+
+## Próximos pasos
+1. Cargar los datos de arriba y publicar una vista previa, con autorización.
+2. Fase 2: crear el proyecto de Supabase (requiere autorización), migraciones con RLS, guardado de solicitudes y panel.
