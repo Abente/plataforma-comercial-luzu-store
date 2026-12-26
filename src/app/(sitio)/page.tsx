@@ -93,8 +93,8 @@ export default async function HomePage() {
         }}
       />
 
-      <section className="on-dark overflow-hidden bg-forest text-white">
-        <div className="shell grid items-center lg:min-h-[calc(100svh-4.5rem)] lg:max-h-[56rem] lg:grid-cols-[1.02fr_1fr]">
+      <section className="on-dark relative overflow-hidden bg-forest text-white">
+        <div className="shell grid items-center lg:min-h-[calc(100svh-4.5rem)] lg:max-h-[56rem] lg:grid-cols-[1.02fr_1fr] lg:pb-0">
           <div className="pt-12 sm:pt-16 lg:py-16">
             <h1 className="text-display">Tu próximo iPhone empieza acá.</h1>
             <p className="mt-6 max-w-lg text-lg text-white/85 lg:text-xl">
@@ -109,13 +109,9 @@ export default async function HomePage() {
               <Link href="/agendar" className="font-medium text-white underline underline-offset-4">Agendá tu visita</Link>
             </p>
           </div>
-          <Image
-            src={heroImage}
-            alt=""
-            preload
-            sizes="(min-width: 1024px) 46rem, 100vw"
-            className="animate-settle -mb-[22%] mt-2 w-full max-w-[34rem] justify-self-center lg:mb-0 lg:mt-0 lg:w-[112%] lg:max-w-none"
-          />
+        </div>
+        <div className="relative mt-10 aspect-[5/4] sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[47%]">
+          <Image src={heroImage} alt="" fill preload sizes="(min-width: 1024px) 47vw, 100vw" className="object-cover object-left-top" />
         </div>
       </section>
 
@@ -167,7 +163,7 @@ export default async function HomePage() {
 
       <section className="bg-tint">
         <div className="shell section grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 38rem, 92vw" className="w-full" />
+          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 38rem, 92vw" className="w-full rounded-panel" />
           <div>
             <h2 className="text-title">Tu iPhone actual vale plata.</h2>
             <p className="mt-5 max-w-lg text-lg">Entregalo como parte de pago y aboná solo la diferencia.</p>

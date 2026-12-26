@@ -15,6 +15,7 @@ import Faq from "@/app/(sitio)/preguntas-frecuentes/page";
 import Privacy from "@/app/(sitio)/privacidad/page";
 import Repair from "@/app/(sitio)/servicio-tecnico/page";
 import Terms from "@/app/(sitio)/terminos/page";
+import Credits from "@/app/(sitio)/creditos/page";
 import { FloatingContact } from "@/components/layout/floating-contact";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
@@ -28,7 +29,7 @@ type Page = (props: Props) => ReactNode | Promise<ReactNode>;
 
 const PAGES = {
   "/": Home, "/equipos": Catalog, "/plan-canje": TradeIn, "/servicio-tecnico": Repair, "/asesor": Advisor, "/agendar": Booking, "/comparar": Compare,
-  "/nosotros": About, "/preguntas-frecuentes": Faq, "/contacto": Contact, "/privacidad": Privacy, "/terminos": Terms,
+  "/nosotros": About, "/preguntas-frecuentes": Faq, "/contacto": Contact, "/privacidad": Privacy, "/terminos": Terms, "/creditos": Credits,
 } as Record<string, Page>;
 
 /** Las páginas son funciones async sin hooks: se las llama y se dibuja el resultado. */

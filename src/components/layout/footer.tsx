@@ -31,6 +31,7 @@ export async function Footer() {
           <li><Link href="/preguntas-frecuentes" className={link}>Preguntas frecuentes</Link></li>
           <li><Link href="/privacidad" className={link}>Privacidad</Link></li>
           <li><Link href="/terminos" className={link}>Términos</Link></li>
+          <li><Link href="/creditos" className={link}>Créditos de fotos</Link></li>
         </ul>
         <div>
           <ul>

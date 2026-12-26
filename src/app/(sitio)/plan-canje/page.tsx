@@ -25,7 +25,7 @@ export default async function TradeInPage({ searchParams }: PageProps<"/plan-can
           <TradeInForm available={products.map(toSelection)} preselected={String(params.equipo ?? "")} saves={env.hasDatabase} />
         </div>
         <aside>
-          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 28rem, 90vw" className="hidden w-full lg:block" />
+          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 28rem, 90vw" className="hidden w-full rounded-panel lg:block" />
           <h2 className="text-heading lg:mt-8">Qué mejora la cotización</h2>
           <ul className="mt-4 grid list-disc gap-2 pl-5 text-soft marker:text-leaf">
             <li>Que la información coincida con el equipo cuando lo revisemos.</li>

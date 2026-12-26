@@ -51,7 +51,7 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Fotos de producto en la base, WebP de hasta 1400 px | Son pocas y livianas; evita otro servicio. Pasarlas a un almacenamiento si superan unos cientos |
 | Turnos sin superposición garantizados por la base | Una restricción de exclusión no tiene carreras; un control en código, sí |
 | Avisos por cola (`outbox`) | Si n8n está caído no se pierde nada ni se frena al cliente |
-| Imágenes propias en 3D | No hay fotos autorizadas. Teléfonos genéricos, sin logo. Fuente en `tools/render/` |
+| Fotos reales con licencia libre | Pedido del propietario. Autor, fuente y licencia en `content/photo-credits.json` y `/creditos`. No se usan imágenes del sitio de Apple. Son de referencia: nunca se cargan como foto de una unidad en venta |
 | Tipografía Host Grotesk local (licencia OFL) | Sin pedidos a terceros |
 
 ## Abastecimiento

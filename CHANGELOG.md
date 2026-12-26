@@ -3,6 +3,7 @@
 ## Sin publicar
 - Inventario híbrido: la web distingue «Entrega inmediata» y «Disponible por encargo», con sus condiciones, filtros y orden.
 - Panel: importador de listas de proveedores, ofertas, reglas de precio, oportunidades con motivos, «Mi criterio», encargos con seña y tablero de abastecimiento.
+- Fotos reales de iPhone con licencia libre en lugar de ilustraciones, con página de créditos.
 - Se quita la animación del iPhone desarmado.
 - Demo navegable sin servidor (`tools/demo`), para mostrar el sitio antes de publicarlo.
 - Panel privado: tareas del día, indicadores con comparación, inventario con costos y fotos, ventas con canje, gastos, clientes, turnos, reparaciones y configuración. Roles de administrador y vendedor.

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PRODUCT = "/equipos/iphone-15-128gb-demo-2";
-const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-128gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos"];
+const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-128gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos", "/creditos"];
 
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
@@ -53,6 +53,13 @@ test("los filtros quedan en la URL y se pueden quitar", async ({ page }) => {
   await page.getByRole("link", { name: "Quitar filtros" }).click();
   await expect(page.getByTestId("product-card")).toHaveCount(7);
   await expect(page.locator('select[name="condicion"]')).toHaveValue("");
+});
+
+test("la portada muestra una sola foto principal y las fotos citan su autor", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("section", { has: page.locator("h1") }).locator("img")).toHaveCount(1);
+  await page.getByRole("link", { name: "Créditos de fotos" }).click();
+  await expect(page.getByText("CC BY-SA 4.0").first()).toBeVisible();
 });
 
 test("entrega inmediata y por encargo se distinguen con sus condiciones", async ({ page }) => {

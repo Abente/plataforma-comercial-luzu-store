@@ -58,6 +58,8 @@ También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_
 ## Demo
 `npm run build:demo` empaqueta las páginas reales para verlas sin hosting. Equipos y precios ficticios, avisado en pantalla. Incluye el comparador; no incluye el panel ni guarda nada, porque no tiene servidor.
 
+Las fotos son de referencia, con licencia libre (`content/photo-credits.json`). Reemplazarlas por fotos propias del negocio cuando existan: es la mejor opción y evita citar autores.
+
 ## Datos a verificar
 Las capacidades por modelo en `domain/iphone-models.ts` se cargaron por conocimiento general; solo las de iPhone 17 Pro, 17 Pro Max, Air y 18 Pro se contrastaron con resultados de búsqueda. Revisar contra support.apple.com.
 

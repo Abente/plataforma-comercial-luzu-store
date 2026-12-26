@@ -106,6 +106,7 @@ export default async function ProductPage({ params }: PageProps<"/equipos/[slug]
             {(product.photos.length > 0 ? product.photos : [undefined]).map((photo, i) => (
               <ProductPhoto key={photo?.src ?? "sin-foto"} photo={photo} preload={i === 0} sizes="(min-width: 1024px) 50vw, 92vw" />
             ))}
+            {product.photos.some((p) => p.src.startsWith("/img/")) && <p className="text-sm text-soft">Foto de referencia del modelo. No es la unidad en venta.</p>}
           </div>
           <div className="lg:sticky lg:top-28 lg:self-start">
             <h1 className="text-title">
