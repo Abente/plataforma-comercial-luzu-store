@@ -27,7 +27,7 @@ export async function Footer() {
         </nav>
         <ul>
           <li><Link href="/asesor" className={link}>Encontrá tu iPhone</Link></li>
-          <li><Link href="/comparar" className={link}>Comparar equipos</Link></li>
+          <li><Link href="/comparar" className={link}>¿Cuál te conviene?</Link></li>
           <li><Link href="/preguntas-frecuentes" className={link}>Preguntas frecuentes</Link></li>
         </ul>
         <div>

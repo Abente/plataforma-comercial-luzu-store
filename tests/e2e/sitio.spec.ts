@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PRODUCT = "/equipos/iphone-15-128gb-demo-2";
-const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos", "/creditos"];
+const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos", "/creditos"];
 
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
@@ -226,9 +226,9 @@ test("sin resultados ofrece pedir ese equipo con lo que se filtró", async ({ pa
 test("la barra de comparar deja quitar cualquier equipo", async ({ page }) => {
   await page.goto("/equipos");
   const boxes = page.getByRole("checkbox", { name: /^Comparar / });
-  for (const i of [0, 1, 2]) await boxes.nth(i).check();
+  for (const i of [0, 1]) await boxes.nth(i).check();
   const remove = page.getByRole("complementary", { name: "Equipos para comparar" }).getByRole("button", { name: /^Quitar/ });
-  for (const left of [2, 1, 0]) {
+  for (const left of [1, 0]) {
     await remove.first().click();
     await expect(remove).toHaveCount(left);
   }
@@ -243,15 +243,14 @@ test("la portada no salta al cargar la tipografía", async ({ page }) => {
   expect(Math.abs((await height()) - loaded)).toBeLessThan(8);
 });
 
-test("comparador: hasta tres, con recomendación según el uso", async ({ page }) => {
+test("comparador: del catálogo al veredicto", async ({ page }) => {
   await page.goto("/equipos");
   const boxes = page.getByRole("checkbox", { name: /^Comparar / });
-  for (const i of [0, 1, 2]) await boxes.nth(i).check();
-  await expect(boxes.nth(3)).toBeDisabled();
-  await page.getByRole("link", { name: "Comparar (3)" }).click();
-  await expect(page.getByRole("columnheader")).toHaveCount(3);
-  await page.getByRole("link", { name: "Redes y fotos" }).click();
-  await expect(page.getByTestId("mejor")).toContainText("iPhone");
+  for (const i of [0, 1]) await boxes.nth(i).check();
+  await expect(boxes.nth(2)).toBeDisabled();
+  await page.getByRole("link", { name: "Ver cuál conviene" }).click();
+  await expect(page).toHaveURL(/equipos=.+,.+/);
+  await expect(page.getByRole("heading", { name: "¿Qué te importa más?" }).or(page.getByRole("group", { name: "¿Qué te importa más?" })).first()).toBeVisible();
 });
 
 test("catálogo: valor de toma y dinero disponible achican la lista", async ({ page }) => {
@@ -368,18 +367,33 @@ test("celular: los tres caminos en la segunda pantalla y equipos en la primera d
   expect(second.y).toBe(first.y);
 });
 
-test("comparador: entra en pantalla y filtra lo que es igual", async ({ page }) => {
-  await page.goto("/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3,iphone-13-pro-128gb-demo-4&uso=redes-y-fotos");
-  await expect(page.getByRole("columnheader")).toHaveCount(3);
-  for (const header of await page.getByRole("columnheader").all()) {
-    const box = (await header.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
-  }
-  await expect(page.getByRole("rowheader", { name: "Condición" })).toBeVisible();
-  await page.getByRole("switch", { name: "Solo diferencias" }).click();
-  await expect(page).toHaveURL(/uso=redes-y-fotos&diferencias=si/);
-  await expect(page.getByRole("rowheader", { name: "Condición" })).toHaveCount(0);
-  await expect(page.getByRole("rowheader", { name: "Precio" })).toBeVisible();
+test("comparador: arranca con dos, cambia en el lugar y explica quién gana", async ({ page }) => {
+  await page.goto("/comparar");
+  const [first, second] = [page.getByLabel("Primer iPhone"), page.getByLabel("Segundo iPhone")];
+  await first.selectOption("iphone-15-128gb-demo-2");
+  await expect(page).toHaveURL(/equipos=iphone-15-128gb-demo-2,/);
+  await second.selectOption("iphone-14-pro-256gb-demo-3");
+  await expect(page).toHaveURL(/equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3/);
+  // Elegir el que está del otro lado los intercambia.
+  await first.selectOption("iphone-14-pro-256gb-demo-3");
+  await expect(page).toHaveURL(/equipos=iphone-14-pro-256gb-demo-3,iphone-15-128gb-demo-2/);
+  await second.selectOption("iphone-14-pro-256gb-demo-3");
+  await expect(page).toHaveURL(/equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3/);
+  const wants = page.getByRole("group", { name: "¿Qué te importa más?" });
+  const result = page.getByTestId("mejor");
+  await expect(result).toBeEmpty();
+  await wants.getByText("Gastar menos").click();
+  await expect(result).toContainText("Te conviene el iPhone 15 128 GB");
+  await expect(result).toContainText("Te ahorrás USD 111");
+  await wants.getByText("Fotos con zoom").click();
+  await expect(result).toContainText("Están empatados");
+  await wants.getByText("Más espacio").click();
+  await expect(result).toContainText("Te conviene el iPhone 14 Pro 256 GB");
+  await expect(result).toContainText("el otro gana en: gastar menos");
+  // Cambiar un equipo no borra lo marcado.
+  await second.selectOption("iphone-16-plus-128gb-demo-7");
+  await expect(result).toContainText("iPhone 15 128 GB");
+  await expect(wants.getByRole("checkbox", { checked: true })).toHaveCount(3);
 });
 
 test("cambiar un filtro conserva la entrega elegida arriba", async ({ page }) => {

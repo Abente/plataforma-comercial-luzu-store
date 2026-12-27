@@ -120,7 +120,7 @@ function Results({ picks, contact, hasTradeIn, onRestart }: { picks: Recommendat
       </ol>
       <div className="mt-12 flex flex-wrap gap-3 border-t border-line pt-8">
         <ContactLink contact={contact} className={buttonClass("primary")}>Hablarlo con un asesor</ContactLink>
-        {picks.length > 1 && <ButtonLink href={compareHref(picks.map(({ product }) => product.slug))} variant="secondary">Compararlos</ButtonLink>}
+        {picks.length > 1 && <ButtonLink href={compareHref(picks.slice(0, 2).map(({ product }) => product.slug))} variant="secondary">Comparar los dos primeros</ButtonLink>}
         <Button variant="ghost" onClick={onRestart}>Cambiar respuestas</Button>
       </div>
     </div>

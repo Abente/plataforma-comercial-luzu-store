@@ -42,8 +42,8 @@ export function CompareTray() {
           ))}
         </ul>
         {list.length > 1
-          ? <ButtonLink href={compareHref(list.map((p) => p.slug))} className="shrink-0">Comparar ({list.length})</ButtonLink>
-          : <p className="shrink-0 text-sm text-soft">Elegí otro para comparar</p>}
+          ? <ButtonLink href={compareHref(list.map((p) => p.slug))} className="shrink-0">Ver cuál conviene</ButtonLink>
+          : <p className="shrink-0 text-sm text-soft">Elegí otro y te decimos cuál conviene</p>}
       </div>
     </aside>
   );

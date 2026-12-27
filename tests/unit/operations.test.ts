@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { bestFor } from "@/domain/compare";
 import { toCsv } from "@/domain/csv";
 import { addMonths, dayOf, isDay } from "@/domain/dates";
 import { buildKpis, formatDelta, formatKpi, periodRanges, type RawMetrics } from "@/domain/metrics";
@@ -78,7 +77,6 @@ describe("piezas sueltas", () => {
     expect(addMonths("2026-01-31", 1)).toBe("2026-02-28");
     expect(isDay("2026-02-30")).toBe(false);
   });
-  it("comparar menos de dos equipos no recomienda", () => expect(bestFor([], "redes-y-fotos")).toBeNull());
   it("la contraseña se verifica y no se guarda en texto", async () => {
     const stored = await hashPassword("una-clave-larga");
     expect(stored).not.toContain("una-clave");
