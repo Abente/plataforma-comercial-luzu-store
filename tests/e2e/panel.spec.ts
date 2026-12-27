@@ -203,11 +203,14 @@ test("el cliente cotiza su canje y agenda sin repetir datos", async () => {
   await choose(client, "Capacidad", "128 GB");
   await next(client);
   await client.getByLabel("Capacidad máxima de la batería").fill("90");
-  await choose(client, "Estado estético", "Detalles leves");
+  await choose(client, "¿La pantalla tiene rayas?", "Ninguna");
+  await choose(client, "¿Tiene golpes en los bordes?", "Roces chicos");
+  await choose(client, "¿Cómo está la tapa trasera?", "Sin marcas");
+  await expect(client.getByText("lo tomamos como detalles leves")).toBeVisible();
   await next(client);
   for (const g of ["Pantalla y táctil", "Face ID", "Cámaras", "Carga"]) await choose(client, g, "Funciona bien");
   await next(client);
-  await choose(client, "¿Lo repararon alguna vez?", "No");
+  await choose(client, "¿Le cambiaron o repararon algo?", "No");
   await next(client);
   await client.getByLabel("Tu nombre").fill("Ana Prueba");
   await client.getByLabel(/Celular/).fill("11 2345 6789");

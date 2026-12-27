@@ -1,4 +1,4 @@
-import type { TradeInRequest } from "./requests";
+import { cosmeticOf, type TradeInRequest } from "./requests";
 
 /**
  * Estados de una cotización de canje. La web emite "pendiente", o "preliminar" si el responsable
@@ -14,7 +14,7 @@ export const QUOTE_STATUS_LABEL: Record<QuoteStatus, string> = {
 };
 
 export const QUOTE_DISCLAIMER =
-  "La cotización está sujeta a revisión del estado y funcionamiento del equipo.";
+  "El valor es estimado y vale si el equipo está como lo describiste. El definitivo se confirma cuando lo revisamos en persona.";
 
 export const DEDUCTIONS = [
   "detalles-leves", "marcas-visibles", "golpes-o-roturas", "bateria-con-flex", "pantalla", "biometria", "camaras", "carga",
@@ -46,10 +46,11 @@ export function estimateTradeIn(r: TradeInRequest, inputs: QuoteInputs | null): 
   if (!inputs || inputs.value === null || inputs.batteryMin === null) return null;
   const parts = { pantalla: r.screen, biometria: r.biometrics, camaras: r.cameras, carga: r.charging };
   const uncertain = r.batteryUnknown || r.storageGb === "no-se" || r.repaired !== "no" || r.otherIssues !== "" || Object.values(parts).includes("no-se");
-  if (uncertain) return null;
+  const cosmetic = cosmeticOf(r);
+  if (uncertain || !cosmetic) return null;
 
   const applied: Deduction[] = [];
-  if (r.cosmetic !== "como-nuevo") applied.push(r.cosmetic);
+  if (cosmetic !== "como-nuevo") applied.push(cosmetic);
   if (Number(r.batteryPct) < inputs.batteryMin) applied.push("bateria-con-flex");
   for (const [part, state] of Object.entries(parts)) if (state === "falla") applied.push(part as Deduction);
 

@@ -5,8 +5,11 @@ import { CONDITION_LABEL, formatUsd, productTitle, type PublicProduct, type Sele
 import {
   CONDITION_PREFERENCE_LABEL,
   COSMETIC_LABEL,
+  cosmeticOf,
   FAULT_LABEL,
   IMPORTANCE_LABEL,
+  MARK_FIELDS,
+  MARK_QUESTIONS,
   PARTS_LABEL,
   USE_LABEL,
   WORKS_LABEL,
@@ -41,14 +44,16 @@ const lines = (items: (string | false)[]) => items.filter((i) => i !== false).jo
 export function tradeInMessage(r: TradeInRequest, reference: string, desired?: PublicProduct, takeUsd: number | null = null): string {
   const touch = getModel(r.modelId)?.biometrics === "touch-id";
   const biometrics = r.modelId === OTHER_MODEL ? "Face ID / Touch ID" : touch ? "Touch ID" : "Face ID";
+  const cosmetic = cosmeticOf(r);
   const parts = r.replacedParts.map((p) => PARTS_LABEL[p]).join(", ");
   return lines([
     `Hola Luzu! Soy ${r.name} y quiero cotizar mi iPhone para plan canje.`,
     "",
     `Equipo: ${modelName(r)}${r.storageGb === "no-se" ? "" : `, ${formatStorage(Number(r.storageGb))}`}${r.color ? `, ${r.color}` : ""}`,
     `Batería: ${r.batteryUnknown ? "no sé" : `${r.batteryPct}%`}`,
-    `Estética: ${COSMETIC_LABEL[r.cosmetic]}`,
-    `Pantalla: ${WORKS_LABEL[r.screen]}`,
+    ...(cosmetic ? [`Estética: ${COSMETIC_LABEL[cosmetic]}`] : []),
+    ...MARK_FIELDS.map((f) => `- ${MARK_QUESTIONS[f].short}: ${MARK_QUESTIONS[f].options[r[f]]}`),
+    `Pantalla y táctil: ${WORKS_LABEL[r.screen]}`,
     `${biometrics}: ${WORKS_LABEL[r.biometrics]}`,
     `Cámaras: ${WORKS_LABEL[r.cameras]}`,
     `Carga: ${WORKS_LABEL[r.charging]}`,

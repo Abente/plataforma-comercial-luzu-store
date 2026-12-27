@@ -87,7 +87,10 @@ test("plan canje: valida, adapta preguntas, conserva el avance y no promete rece
   await expect(page.getByRole("heading", { name: "¿En qué estado está?" })).toBeFocused();
 
   await page.getByLabel("Capacidad máxima de la batería").fill("120");
-  await choose(page, "Estado estético", "Detalles leves");
+  await choose(page, "¿La pantalla tiene rayas?", "Ninguna");
+  await choose(page, "¿Tiene golpes en los bordes?", "Roces chicos");
+  await choose(page, "¿Cómo está la tapa trasera?", "Sin marcas");
+  await expect(page.getByText("lo tomamos como detalles leves")).toBeVisible();
   await next(page);
   await expect(page.getByText("Ingresá un número entre 1 y 100")).toBeVisible();
   await page.getByLabel("Capacidad máxima de la batería").fill("86");
@@ -102,7 +105,7 @@ test("plan canje: valida, adapta preguntas, conserva el avance y no promete rece
   await next(page);
   await next(page);
 
-  await choose(page, "¿Lo repararon alguna vez?", "Sí");
+  await choose(page, "¿Le cambiaron o repararon algo?", "Sí");
   await next(page);
   await expect(page.getByText("Marcá al menos una pieza")).toBeVisible();
   await choose(page, "¿Qué le cambiaron?", "Batería");

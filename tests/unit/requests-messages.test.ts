@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import { demoInventory } from "../../content/demo-inventory";
 import { businessSchema } from "@/domain/content";
 import { parseInventory, toPublicProduct } from "@/domain/product";
-import { repairSchema, tradeInSchema, type TradeInRequest } from "@/domain/requests";
+import { cosmeticOf, repairSchema, tradeInSchema, type TradeInRequest } from "@/domain/requests";
 import { buildContact } from "@/services/contact";
 import { productMessage, tradeInMessage } from "@/services/messages";
 
 const valid: TradeInRequest = {
   modelId: "iphone-13", otherModel: "", storageGb: "128", color: "", batteryUnknown: false, batteryPct: "86",
-  cosmetic: "detalles-leves", screen: "funciona", biometrics: "funciona", cameras: "funciona", charging: "falla",
+  screenMarks: "nada", frameMarks: "leves", backMarks: "nada", screen: "funciona", biometrics: "funciona", cameras: "funciona", charging: "falla",
   repaired: "si", replacedParts: ["bateria"], otherIssues: "", desired: "Todavía no sé", name: "Ana", phone: "", instagram: "",
 };
 const errorsIn = (schema: typeof tradeInSchema | typeof repairSchema, data: unknown) =>
@@ -30,6 +30,19 @@ describe("solicitud de canje", () => {
   });
   it("no exige batería si no la sabe", () => {
     expect(tradeInSchema.safeParse({ ...valid, batteryPct: "", batteryUnknown: true }).success).toBe(true);
+  });
+});
+
+describe("estado estético", () => {
+  it("manda la peor respuesta y no se adelanta si falta alguna", () => {
+    expect(cosmeticOf({ screenMarks: "nada", frameMarks: "nada", backMarks: "nada" })).toBe("como-nuevo");
+    expect(cosmeticOf({ screenMarks: "nada", frameMarks: "leves", backMarks: "nada" })).toBe("detalles-leves");
+    expect(cosmeticOf({ screenMarks: "visibles", frameMarks: "leves", backMarks: "nada" })).toBe("marcas-visibles");
+    expect(cosmeticOf({ screenMarks: "nada", frameMarks: "nada", backMarks: "roto" })).toBe("golpes-o-roturas");
+    expect(cosmeticOf({ screenMarks: "nada", frameMarks: "nada" })).toBeNull();
+  });
+  it("el mensaje lleva el estado y el detalle de cada parte", () => {
+    expect(tradeInMessage(valid, "C-1")).toContain("Estética: Detalles leves\n- Rayas en la pantalla: Ninguna\n- Golpes en los bordes: Roces chicos\n- Tapa trasera: Sin marcas");
   });
 });
 

@@ -13,6 +13,7 @@ Fuentes: LUZU_CONTEXT.md (26/12/2026) y el prompt maestro. Tres categorías que 
 | Consultar no reserva | ficha, FAQ y términos |
 | Precios en USD; se puede pagar en USD o ARS; no hay cuotas | ficha y FAQ |
 | Un canje queda "pendiente de evaluación" salvo que haya tablas cargadas, vigentes y activadas por un admin; ahí la web muestra una estimación preliminar | `domain/quote.ts` |
+| El cliente no califica el estado: responde qué se ve en pantalla, bordes y tapa, y manda la peor respuesta. La escala es una propuesta, falta que Pedro la confirme | `cosmeticOf` en `domain/requests.ts` |
 | Si falta un descuento, el equipo fue reparado o el cliente no sabe un dato, no se estima: lo evalúa una persona | `domain/quote.ts` |
 | La dirección se muestra solo con el turno confirmado | `appointment_by_token` |
 | Un turno no reserva el equipo | agenda y panel |

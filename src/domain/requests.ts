@@ -47,6 +47,35 @@ export const COSMETIC_LABEL: Record<(typeof COSMETIC)[number], string> = {
   "golpes-o-roturas": "Golpes o roturas",
 };
 
+/**
+ * Al cliente no se le pide que califique su equipo: responde qué se ve en cada parte
+ * y el estado sale de ahí. Cada respuesta usa la misma escala, de mejor a peor.
+ */
+export const MARKS = ["nada", "leves", "visibles", "roto"] as const;
+type Mark = (typeof MARKS)[number];
+export const MARK_QUESTIONS = {
+  screenMarks: {
+    label: "¿La pantalla tiene rayas?", hint: "Mirala apagada y con buena luz.", short: "Rayas en la pantalla",
+    options: { nada: "Ninguna", leves: "Se ven solo a contraluz", visibles: "Se ven a simple vista", roto: "El vidrio está roto" },
+  },
+  frameMarks: {
+    label: "¿Tiene golpes en los bordes?", hint: "Fijate en las cuatro esquinas, sin funda.", short: "Golpes en los bordes",
+    options: { nada: "Ninguno", leves: "Roces chicos", visibles: "Golpes que se notan", roto: "Está doblado o hundido" },
+  },
+  backMarks: {
+    label: "¿Cómo está la tapa trasera?", hint: "Incluí el vidrio de las cámaras.", short: "Tapa trasera",
+    options: { nada: "Sin marcas", leves: "Rayas finas", visibles: "Rayas que se notan", roto: "Está rota" },
+  },
+} as const satisfies Record<string, { label: string; hint: string; short: string; options: Record<Mark, string> }>;
+export type MarkField = keyof typeof MARK_QUESTIONS;
+export const MARK_FIELDS = Object.keys(MARK_QUESTIONS) as MarkField[];
+
+/** Manda la peor respuesta. Sin las tres, todavía no hay estado. */
+export function cosmeticOf(r: Partial<Record<MarkField, Mark | null>>): (typeof COSMETIC)[number] | null {
+  const levels = MARK_FIELDS.map((f) => MARKS.indexOf(r[f] as Mark));
+  return levels.includes(-1) ? null : COSMETIC[Math.max(...levels)];
+}
+
 export const WORKS = ["funciona", "falla", "no-se"] as const;
 export const WORKS_LABEL: Record<(typeof WORKS)[number], string> = {
   funciona: "Funciona bien",
@@ -72,6 +101,7 @@ export const PARTS_LABEL: Record<(typeof PARTS)[number], string> = {
 };
 
 const works = z.enum(WORKS, requiredChoice);
+const marks = z.enum(MARKS, requiredChoice);
 
 export const tradeInSchema = z
   .object({
@@ -81,7 +111,9 @@ export const tradeInSchema = z
     color: text(40),
     batteryUnknown: z.boolean(),
     batteryPct: z.string().trim(),
-    cosmetic: z.enum(COSMETIC, requiredChoice),
+    screenMarks: marks,
+    frameMarks: marks,
+    backMarks: marks,
     screen: works,
     biometrics: works,
     cameras: works,

@@ -7,7 +7,7 @@ import { useForm, useWatch, type DefaultValues } from "react-hook-form";
 import { formatStorage, getModel, OTHER_MODEL } from "@/domain/iphone-models";
 import { QUOTE_DISCLAIMER, QUOTE_STATUS_LABEL } from "@/domain/quote";
 import {
-  COSMETIC, COSMETIC_LABEL, PARTS, PARTS_LABEL, tradeInSchema, WORKS, WORKS_LABEL,
+  COSMETIC_LABEL, cosmeticOf, MARK_FIELDS, MARK_QUESTIONS, MARKS, PARTS, PARTS_LABEL, tradeInSchema, WORKS, WORKS_LABEL,
   YES_NO_UNSURE, YES_NO_UNSURE_LABEL, type TradeInRequest,
 } from "@/domain/requests";
 import { SelectedSummary, useSelectedProduct } from "@/components/commerce/selected-product";
@@ -43,7 +43,8 @@ export function TradeInForm({ available, preselected, saves }: Props) {
     defaultValues: DEFAULTS,
   });
   const { control, setValue } = form;
-  const [modelId, batteryUnknown, repaired] = useWatch({ control, name: ["modelId", "batteryUnknown", "repaired"] });
+  const [modelId, batteryUnknown, repaired, screenMarks, frameMarks, backMarks] = useWatch({ control, name: ["modelId", "batteryUnknown", "repaired", "screenMarks", "frameMarks", "backMarks"] });
+  const cosmetic = cosmeticOf({ screenMarks, frameMarks, backMarks });
   const selected = useSelectedProduct(available, preselected);
   // El equipo elegido manda sobre el campo: así no se vuelve a preguntar.
   const selectedSku = selected?.sku;
@@ -98,7 +99,7 @@ export function TradeInForm({ available, preselected, saves }: Props) {
     },
     {
       title: "¿En qué estado está?",
-      fields: ["batteryPct", "batteryUnknown", "cosmetic"],
+      fields: ["batteryPct", "batteryUnknown", ...MARK_FIELDS],
       content: (
         <>
           <div>
@@ -108,7 +109,16 @@ export function TradeInForm({ available, preselected, saves }: Props) {
               No lo sé
             </label>
           </div>
-          <ChoiceField<T> name="cosmetic" label="Estado estético" options={toOptions(COSMETIC, COSMETIC_LABEL)} />
+          {MARK_FIELDS.map((f) => (
+            <ChoiceField<T> key={f} name={f} label={MARK_QUESTIONS[f].label} hint={MARK_QUESTIONS[f].hint} options={toOptions(MARKS, MARK_QUESTIONS[f].options)} />
+          ))}
+          <div role="status">
+            {cosmetic && (
+              <p className="rounded-panel bg-tint p-5 text-ink">
+                Según tus respuestas, lo tomamos como <strong>{COSMETIC_LABEL[cosmetic].toLowerCase()}</strong>. Si al verlo está distinto, el valor puede cambiar.
+              </p>
+            )}
+          </div>
         </>
       ),
     },
@@ -129,7 +139,7 @@ export function TradeInForm({ available, preselected, saves }: Props) {
       fields: ["repaired", "replacedParts", "otherIssues"],
       content: (
         <>
-          <ChoiceField<T> name="repaired" label="¿Lo repararon alguna vez?" options={toOptions(YES_NO_UNSURE, YES_NO_UNSURE_LABEL)} />
+          <ChoiceField<T> name="repaired" label="¿Le cambiaron o repararon algo?" options={toOptions(YES_NO_UNSURE, YES_NO_UNSURE_LABEL)} />
           {repaired === "si" && <ChoiceField<T> name="replacedParts" label="¿Qué le cambiaron?" hint="Podés marcar más de una." multiple options={toOptions(PARTS, PARTS_LABEL)} />}
           <TextField<T> name="otherIssues" label="¿Algo más que tengamos que saber? (opcional)" hint="Fallas, golpes o detalles que no preguntamos." multiline maxLength={400} />
         </>
@@ -160,7 +170,7 @@ export function TradeInForm({ available, preselected, saves }: Props) {
     <Wizard
       form={form}
       steps={steps}
-      draftKey="luzu:canje"
+      draftKey="luzu:canje:2"
       submitLabel={saves ? "Enviar solicitud" : "Preparar solicitud"}
       onSubmit={async (values) => {
         const response = await prepareTradeIn({ ...values, desired: selectedSku ?? values.desired }, campaign.get());

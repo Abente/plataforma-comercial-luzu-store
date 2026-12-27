@@ -41,16 +41,21 @@ describe("indicadores", () => {
 
 describe("cotización preliminar", () => {
   const base = {
-    modelId: "iphone-13", otherModel: "", storageGb: "128", color: "", batteryPct: "90", batteryUnknown: false, cosmetic: "como-nuevo", screen: "funciona", biometrics: "funciona",
+    modelId: "iphone-13", otherModel: "", storageGb: "128", color: "", batteryPct: "90", batteryUnknown: false, screenMarks: "nada", frameMarks: "nada", backMarks: "nada", screen: "funciona", biometrics: "funciona",
     cameras: "funciona", charging: "funciona", repaired: "no", replacedParts: [], otherIssues: "", desired: "x", name: "Ana", phone: "", instagram: "",
   } as unknown as TradeInRequest;
   const inputs = { value: 300, batteryMin: 80, deductions: { "bateria-con-flex": 60 } };
   it("suma solo lo autorizado", () => {
-    expect(estimateTradeIn({ ...base, cosmetic: "como-nuevo" } as TradeInRequest, inputs)).toBe(300);
-    expect(estimateTradeIn({ ...base, cosmetic: "como-nuevo", batteryPct: "75" } as TradeInRequest, inputs)).toBe(240);
+    expect(estimateTradeIn(base as TradeInRequest, inputs)).toBe(300);
+    expect(estimateTradeIn({ ...base, batteryPct: "75" } as TradeInRequest, inputs)).toBe(240);
+  });
+  it("descuenta la estética que sale de las respuestas", () => {
+    const worn = { ...base, frameMarks: "leves" } as TradeInRequest;
+    expect(estimateTradeIn(worn, { ...inputs, deductions: { "detalles-leves": 30 } })).toBe(270);
+    expect(estimateTradeIn(worn, inputs)).toBeNull();
   });
   it("sin tabla, sin descuento cargado o con dudas pasa a una persona", () => {
-    const ok = { ...base, cosmetic: "como-nuevo" } as TradeInRequest;
+    const ok = base as TradeInRequest;
     expect(estimateTradeIn(ok, null)).toBeNull();
     expect(estimateTradeIn(ok, { ...inputs, value: null })).toBeNull();
     expect(estimateTradeIn({ ...ok, screen: "falla" } as TradeInRequest, inputs)).toBeNull();
