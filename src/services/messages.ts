@@ -1,4 +1,5 @@
 import { NEED_LABEL, type CatalogFilters } from "@/domain/catalog-filters";
+import { formatLongDay } from "@/domain/dates";
 import { APPOINTMENT_REASON_LABEL } from "@/domain/operations";
 import { formatStorage, getModel, OTHER_MODEL } from "@/domain/iphone-models";
 import { CONDITION_LABEL, formatUsd, productTitle, type PublicProduct, type Selection } from "@/domain/product";
@@ -17,9 +18,6 @@ import {
   type AdvisorRequest,
   type RepairRequest,
   type TradeInRequest,
-  VISIT_DAY_LABEL,
-  VISIT_DAYS,
-  VISIT_TIME_LABEL,
   type VisitRequest,
 } from "@/domain/requests";
 
@@ -99,13 +97,12 @@ export function advisorMessage(r: AdvisorRequest, picks: PublicProduct[]): strin
 }
 
 export function visitMessage(r: VisitRequest, selected?: Selection): string {
-  const days = VISIT_DAYS.filter((d) => r.days.includes(d)).map((d) => VISIT_DAY_LABEL[d].toLowerCase()).join(", ");
   return lines([
     `Hola Luzu! Soy ${r.name} y quiero coordinar una visita.`,
     "",
     `Motivo: ${APPOINTMENT_REASON_LABEL[r.reason]}`,
-    `Días que puedo: ${days}`,
-    `Horario: ${VISIT_TIME_LABEL[r.time].toLowerCase()}`,
+    `Día: ${formatLongDay(r.day)}`,
+    `Horario: ${r.time}`,
     selected !== undefined && `Me interesa: ${selected.title}, ${selected.detail}.`,
     "",
     `Ref: ${selected ? `${selected.sku} · ` : ""}web-agenda`,

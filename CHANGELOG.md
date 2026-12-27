@@ -1,6 +1,7 @@
 # Cambios
 
 ## Sin publicar
+- Agendar: se elige un día y un turno de media hora (lunes a viernes de 10 a 18, sábados de 10 a 13, domingos cerrado) en lugar de «mañana o tarde».
 - Plan canje: en lugar de calificar el estado a ojo, el cliente responde por rayas en la pantalla, golpes en los bordes y tapa trasera. El estado sale de la peor respuesta, se muestra en el momento y se aclara que el valor es estimado.
 - Portada: los botones principales son «Equipos disponibles» (todo el catálogo) y «Plan canje»; en la sección de canje, «Cotizar mi iPhone» queda como aclaración del botón.
 - Portada: los tres caminos van primero, los destacados se deslizan en el celular con lo de entrega inmediata adelante y no se repiten canje y reparación en largo.

@@ -29,4 +29,7 @@ export const formatLongDay = (day: string): string => longDayFormat.format(utc(d
 export const formatTime = (date: Date | string): string => timeFormat.format(new Date(date));
 export const formatDateTime = (date: Date | string): string => `${formatDay(dayOf(new Date(date)))}, ${formatTime(date)}`;
 
+/** 0 es domingo. */
+export const weekdayOf = (day: string): number => utc(day).getUTCDay();
+
 export const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(utc(v).getTime()) && iso(utc(v)) === v;

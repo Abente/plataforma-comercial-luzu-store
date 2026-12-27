@@ -1,3 +1,4 @@
+import { addDays, isDay, weekdayOf } from "./dates";
 import { z } from "./zod";
 import { getModel, OTHER_MODEL } from "./iphone-models";
 
@@ -228,18 +229,23 @@ export const bookingSchema = z.object({
 });
 export type BookingRequest = z.infer<typeof bookingSchema>;
 
-/** Preferencia del cliente cuando no hay agenda publicada. No son horarios de atención. */
-export const VISIT_DAYS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"] as const;
-export const VISIT_DAY_LABEL: Record<(typeof VISIT_DAYS)[number], string> = {
-  lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves", viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
-};
-export const VISIT_TIMES = ["manana", "tarde", "indistinto"] as const;
-export const VISIT_TIME_LABEL: Record<(typeof VISIT_TIMES)[number], string> = { manana: "A la mañana", tarde: "A la tarde", indistinto: "Me da igual" };
+/** Horario de atención: lunes a viernes de 10 a 18, sábados de 10 a 13, domingos cerrado. */
+const closingHour = (day: string) => [null, 18, 18, 18, 18, 18, 13][weekdayOf(day)];
+/** Turnos de media hora que entran en ese día: el último termina a la hora de cierre. */
+export function visitTimes(day: string): string[] {
+  const closes = isDay(day) ? closingHour(day) : null;
+  return closes ? Array.from({ length: (closes - 10) * 2 }, (_, i) => `${10 + Math.floor(i / 2)}:${i % 2 ? "30" : "00"}`) : [];
+}
+/** Los días abiertos de la semana que empieza mañana. */
+export const visitDays = (from: string): string[] =>
+  Array.from({ length: 7 }, (_, i) => addDays(from, i + 1)).filter((d) => visitTimes(d).length > 0);
 
-export const visitSchema = z.object({
-  name: contactFields.name,
-  reason: bookingSchema.shape.reason,
-  days: z.array(z.enum(VISIT_DAYS)).min(1, "Marcá al menos un día"),
-  time: z.enum(VISIT_TIMES, requiredChoice),
-});
+export const visitSchema = z
+  .object({
+    name: contactFields.name,
+    reason: bookingSchema.shape.reason,
+    day: z.string("Elegí un día").refine((d) => visitTimes(d).length > 0, "Elegí un día"),
+    time: z.string("Elegí un horario"),
+  })
+  .refine((d) => visitTimes(d.day ?? "").includes(d.time), rule("time", "Elegí un horario"));
 export type VisitRequest = z.infer<typeof visitSchema>;

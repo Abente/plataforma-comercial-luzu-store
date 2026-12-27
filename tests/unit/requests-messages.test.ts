@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoInventory } from "../../content/demo-inventory";
 import { businessSchema } from "@/domain/content";
 import { parseInventory, toPublicProduct } from "@/domain/product";
-import { cosmeticOf, repairSchema, tradeInSchema, type TradeInRequest } from "@/domain/requests";
+import { cosmeticOf, repairSchema, tradeInSchema, visitDays, visitSchema, visitTimes, type TradeInRequest } from "@/domain/requests";
 import { buildContact } from "@/services/contact";
 import { productMessage, tradeInMessage } from "@/services/messages";
 
@@ -30,6 +30,21 @@ describe("solicitud de canje", () => {
   });
   it("no exige batería si no la sabe", () => {
     expect(tradeInSchema.safeParse({ ...valid, batteryPct: "", batteryUnknown: true }).success).toBe(true);
+  });
+});
+
+describe("turnos", () => {
+  it("cada media hora: de 10 a 18 en la semana, de 10 a 13 el sábado y domingo cerrado", () => {
+    expect(visitTimes("2026-12-28")).toHaveLength(16);
+    expect(visitTimes("2026-12-28").at(-1)).toBe("17:30");
+    expect(visitTimes("2027-01-02")).toEqual(["10:00", "10:30", "11:00", "11:30", "12:00", "12:30"]);
+    expect(visitTimes("2027-01-03")).toEqual([]);
+    expect(visitDays("2026-12-27")).toEqual(["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"]);
+  });
+  it("rechaza un horario que ese día no existe", () => {
+    const visit = { name: "Ana", reason: "compra", day: "2027-01-02", time: "12:30" };
+    expect(visitSchema.safeParse(visit).success).toBe(true);
+    expect(visitSchema.safeParse({ ...visit, time: "17:30" }).success).toBe(false);
   });
 });
 

@@ -3,8 +3,10 @@ import { BookingForm } from "@/components/forms/booking-form";
 import { VisitForm } from "@/components/forms/visit-form";
 import { PageIntro } from "@/components/layout/page-intro";
 import { env } from "@/config/env";
+import { today } from "@/domain/dates";
 import { APPOINTMENT_REASON_LABEL, type AppointmentReason } from "@/domain/operations";
 import { toSelection } from "@/domain/product";
+import { visitDays } from "@/domain/requests";
 import { getBusiness } from "@/repositories/content";
 import { freeSlots } from "@/repositories/public-requests";
 import { getPublicProducts } from "@/services/catalog";
@@ -40,14 +42,14 @@ export default async function BookingPage({ searchParams }: PageProps<"/agendar"
           {slots.length > 0 ? (
             <BookingForm slots={slots} available={products.map(toSelection)} preselected={String(params.equipo ?? "")} reason={reason} />
           ) : (
-            <VisitForm business={{ whatsapp: business.whatsapp, instagram: business.instagram }} available={products.map(toSelection)} preselected={String(params.equipo ?? "")} reason={reason} />
+            <VisitForm days={visitDays(today())} business={{ whatsapp: business.whatsapp, instagram: business.instagram }} available={products.map(toSelection)} preselected={String(params.equipo ?? "")} reason={reason} />
           )}
         </div>
         <aside>
           <h2 className="text-heading">Cómo funciona</h2>
           <ol className="mt-4 grid list-decimal gap-3 pl-5 text-soft marker:font-semibold marker:text-leaf">
-            <li>{slots.length > 0 ? "Elegís día y horario." : "Nos decís cuándo podés y mandás el pedido por mensaje."} No hace falta registrarse.</li>
-            <li>Una persona te confirma {slots.length > 0 ? "el turno" : "día y horario"}. Con la confirmación te pasamos la dirección exacta.</li>
+            <li>{slots.length > 0 ? "Elegís día y horario." : "Elegís día y horario y mandás el pedido por mensaje."} No hace falta registrarse.</li>
+            <li>Una persona te confirma el turno. Con la confirmación te pasamos la dirección exacta.</li>
             <li>Si no podés venir, avisanos: le sirve a otra persona.</li>
           </ol>
           <p className="mt-6 text-soft">El turno no reserva el equipo. Si se vende antes de tu visita, te avisamos.</p>
