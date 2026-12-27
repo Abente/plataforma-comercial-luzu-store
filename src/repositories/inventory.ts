@@ -1,7 +1,7 @@
 import "server-only";
 import { env } from "@/config/env";
 import { asPublic } from "./db";
-import { parseInventory, type InventoryRecord } from "@/domain/product";
+import { parseInventory, type InventoryRecord } from "@/domain/inventory";
 
 /** Una fuente entrega filas crudas; la validación es común a todas. */
 type InventorySource = () => Promise<unknown>;

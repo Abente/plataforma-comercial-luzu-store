@@ -60,5 +60,6 @@ export function estimateTradeIn(r: TradeInRequest, inputs: QuoteInputs | null): 
     if (amount === undefined) return null;
     total -= amount;
   }
-  return total > 0 ? Math.floor(total) : null;
+  // Se redondea antes de comparar: un resto de centavos no es una oferta de USD 0.
+  return Math.floor(total) > 0 ? Math.floor(total) : null;
 }

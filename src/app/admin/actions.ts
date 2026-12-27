@@ -10,7 +10,7 @@ import {
 import { CONDITIONS } from "@/domain/product";
 import { DEDUCTIONS } from "@/domain/quote";
 import { instagramSchema } from "@/domain/requests";
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 import { hashPassword, MIN_PASSWORD } from "@/services/password";
 import { blankToNull, checkbox, day, model, money, oneOf, optionalDay, optionalInt, optionalMoney, optionalUuid, phone, required, text, uuid } from "@/services/fields";
 import { login, logout } from "@/services/session";

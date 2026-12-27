@@ -20,7 +20,7 @@ const model = (p: PublicProduct) => getModel(p.modelId)!;
 const batteryText = (p: PublicProduct) => (p.batteryPct === null ? "Nueva, sin uso" : `${p.batteryPct}%`);
 
 export const CRITERIA = {
-  precio: { question: "¿Cuál sale menos?", want: "Gastar menos", show: (p) => formatUsd(p.priceUsd), value: (p) => -p.priceUsd, why: (w, l) => `Te ahorrás ${formatUsd(l.priceUsd - w.priceUsd)}.` },
+  precio: { question: "¿Cuál sale menos?", want: "Gastar menos", show: (p) => formatUsd(p.priceUsd), value: (p) => -Math.round(p.priceUsd), why: (w, l) => `Te ahorrás ${formatUsd(Math.round(l.priceUsd) - Math.round(w.priceUsd))}.` },
   bateria: { question: "¿Cuál tiene la batería en mejor estado?", want: "Batería sana", show: batteryText, value: battery, why: (w, l) => (w.batteryPct === null ? `La batería es nueva; la del otro está al ${l.batteryPct}%.` : `Batería al ${w.batteryPct}%, contra ${l.batteryPct}%.`) },
   fotos: { question: "¿Cuál acerca mejor en las fotos?", want: "Fotos con zoom", show: (p) => (model(p).telephoto ? "Tiene cámara con zoom" : "Sin cámara de zoom"), value: (p) => Number(model(p).telephoto), why: () => "Tiene una cámara aparte para acercar sin perder calidad." },
   pantalla: { question: "¿Cuál es más grande?", want: "Pantalla grande", show: (p) => (model(p).large ? "Tamaño grande" : "Tamaño estándar"), value: (p) => Number(model(p).large), why: () => "Es la versión de pantalla grande." },

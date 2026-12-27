@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoInventory } from "../../content/demo-inventory";
 import { CRITERION_IDS, verdict, winnerOf, type Pair } from "@/domain/compare";
-import { parseInventory, toPublicProduct } from "@/domain/product";
+import { parseInventory, toPublicProduct } from "@/domain/inventory";
 
 const products = parseInventory(demoInventory()).records.map(toPublicProduct);
 const find = (sku: string) => products.find((p) => p.sku === sku)!;

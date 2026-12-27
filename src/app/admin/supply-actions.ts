@@ -6,7 +6,7 @@ import { CURRENCY_LABEL, estimateDelivery, ORDER_STATUS_LABEL } from "@/domain/o
 import { RULE_KINDS } from "@/domain/pricing";
 import { CONDITIONS } from "@/domain/product";
 import { missingFields, type ParseOptions } from "@/domain/supplier-list";
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 import { createImport, deliveryPolicy, getImport, importText, insertItems, listSuppliers, MODE_LABEL, preselect, profileOf, SCOPE_LABEL, STAR_LABEL, supplySettings, type Supplier } from "@/repositories/supply";
 import type { Tx } from "@/repositories/db";
 import { blankToNull, checkbox, day, model, money, oneOf, optionalDay, optionalInt, optionalMoney, optionalUuid, required, text, uuid } from "@/services/fields";

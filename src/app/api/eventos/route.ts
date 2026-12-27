@@ -1,4 +1,4 @@
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 import { env } from "@/config/env";
 import { trackEvent } from "@/repositories/public-requests";
 import { clientHash } from "@/services/client-origin";

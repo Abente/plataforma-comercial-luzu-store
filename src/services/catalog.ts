@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
 import { env } from "@/config/env";
-import { isPubliclyVisible, toPublicProduct, type PublicProduct } from "@/domain/product";
+import { isPubliclyVisible, toPublicProduct } from "@/domain/inventory";
+import type { PublicProduct } from "@/domain/product";
 import { loadInventory } from "@/repositories/inventory";
 
 /** Única puerta de salida del inventario hacia páginas y acciones públicas. */

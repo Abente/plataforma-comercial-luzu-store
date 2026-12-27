@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { demoInventory } from "../../content/demo-inventory";
 import { businessSchema } from "@/domain/content";
-import { parseInventory, toPublicProduct } from "@/domain/product";
+import { parseInventory, toPublicProduct } from "@/domain/inventory";
 import { cosmeticOf, repairSchema, tradeInSchema, visitDays, visitSchema, visitTimes, type TradeInRequest } from "@/domain/requests";
 import { buildContact } from "@/services/contact";
 import { productMessage, tradeInMessage } from "@/services/messages";

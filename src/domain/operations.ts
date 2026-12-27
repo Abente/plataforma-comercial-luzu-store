@@ -36,9 +36,10 @@ export const ROLE_LABEL = { admin: "Administrador", vendedor: "Vendedor" };
 export const labelOf = (map: Record<string, string>, key: string | null | undefined): string => (key ? (map[key] ?? key) : "—");
 
 /** Número para wa.me a partir de lo que escribió el cliente. null si no se puede armar con seguridad. */
+// Los códigos de área argentinos son 11 o empiezan con 2 o 3: "15 1234 5678" no trae código.
 export function whatsappNumber(phone: string | null): string | null {
-  let digits = (phone ?? "").replace(/\D/g, "").replace(/^54/, "").replace(/^9(?=\d{10}$)/, "").replace(/^0/, "");
+  let digits = (phone ?? "").replace(/\D/g, "").replace(/^54/, "").replace(/^9/, "").replace(/^0/, "");
   // "11 15 1234 5678": el 15 no va en el formato internacional.
   if (digits.length === 12) digits = digits.replace(/^(11|\d{3}|\d{4})15/, "$1");
-  return digits.length === 10 ? `549${digits}` : null;
+  return /^(11|[23])\d+$/.test(digits) && digits.length === 10 ? `549${digits}` : null;
 }

@@ -31,5 +31,6 @@ export function suggestPrice(policy: PricePolicy, x: Priced): { price: number; r
 export function profitOf(policy: Pick<PricePolicy, "extraCostUsd" | "minMarginPct">, costUsd: number, price: number) {
   const profit = Math.round((price - costUsd - policy.extraCostUsd) * 100) / 100;
   const marginPct = (profit / price) * 100;
-  return { profit, marginPct, belowMin: profit <= 0 || (policy.minMarginPct !== null && marginPct < policy.minMarginPct) };
+  // La tolerancia evita avisar de más cuando el margen es exactamente el mínimo: 29/100 da 28,999….
+  return { profit, marginPct, belowMin: profit <= 0 || (policy.minMarginPct !== null && marginPct < policy.minMarginPct - 1e-9) };
 }

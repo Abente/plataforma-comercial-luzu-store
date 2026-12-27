@@ -1,4 +1,4 @@
-import { z } from "./zod";
+import * as z from "./zod";
 import { getModel } from "./iphone-models";
 import { CONDITIONS, type Delivery, type PublicProduct } from "./product";
 

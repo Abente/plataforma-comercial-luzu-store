@@ -99,7 +99,7 @@ function readStorage(line: Line, modelId: string | null): { gb: number; confiden
 /** "1.250" son mil doscientos cincuenta; "450,50" son cuatrocientos cincuenta con cincuenta. */
 export function readNumber(raw: string): number | null {
   const s = raw.replace(/\s/g, "");
-  const normal = /^\d{1,3}([.,]\d{3})+$/.test(s) ? s.replace(/[.,]/g, "")
+  const normal = /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(s) ? s.replace(/[.,]/g, "")
     : /^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(s) ? s.replace(/\./g, "").replace(",", ".")
     : /^\d{1,3}(,\d{3})+\.\d{1,2}$/.test(s) ? s.replace(/,/g, "")
     : s.replace(",", ".");
@@ -183,7 +183,7 @@ const tidy = (s: string | null | undefined, max: number) => {
 function applyAliases(text: string, aliases: Record<string, string>) {
   let out = text;
   for (const [from, to] of Object.entries(aliases)) {
-    if (from.trim()) out = out.replace(new RegExp(`(?<![a-z0-9])${escape(plain(from.trim()))}(?![a-z0-9])`, "g"), ` ${plain(to)} `);
+    if (from.trim()) out = out.replace(new RegExp(`(?<![a-z0-9])${escape(plain(from.trim()))}(?![a-z0-9])`, "g"), () => ` ${plain(to)} `);
   }
   return out;
 }
@@ -335,10 +335,23 @@ const HEADERS: [Column, RegExp][] = [
   ["cosmetic", word("estetica|estado estetico|estado|grado|grade")], ["repairs", word("reparaciones|repuestos|cambios|partes")], ["listed", word("stock|disponibilidad|disponible|cantidad|cant")], ["star", word("favorito|destacado|elegido|marca|seleccion")], ["notes", word("observaciones|obs|notas|comentarios")],
 ];
 
+/** El separador más usado en los primeros renglones, sin contar lo que está entre comillas. */
+function findDelimiter(body: string): string {
+  const count: Record<string, number> = { ";": 0, "\t": 0, ",": 0 };
+  let quoted = false, start = true;
+  for (let i = 0, lines = 0; i < body.length && lines < 15; i++) {
+    const c = body[i]!;
+    if (quoted) { if (c === '"' && body[i + 1] === '"') i++; else if (c === '"') quoted = false; continue; }
+    if (c === '"' && start) quoted = true;
+    else if (c in count) count[c]!++;
+    else if (c === "\n") lines++;
+    start = c in count || c === "\n";
+  }
+  return Object.keys(count).reduce((a, b) => (count[b]! > count[a]! ? b : a));
+}
 export function parseCsv(text: string): string[][] {
   const body = text.replace(/^\ufeff/, "");
-  const first = body.split("\n", 15).join("\n");
-  const delimiter = ([";", "\t", ","] as const).reduce((a, b) => (first.split(b).length > first.split(a).length ? b : a));
+  const delimiter = findDelimiter(body);
   const rows: string[][] = [];
   let row: string[] = [], cell = "", quoted = false;
   for (let i = 0; i < body.length; i++) {
@@ -355,7 +368,7 @@ export function parseCsv(text: string): string[][] {
   return rows.filter((r) => r.some((x) => x.trim()));
 }
 /** Forma en que se guarda una tabla ya leída, para poder reinterpretarla. */
-export const toTsv = (rows: string[][]) => rows.map((r) => r.map((c) => c.replace(/[\t\r\n]+/g, " ")).join("\t")).join("\n");
+export const toTsv = (rows: string[][]) => rows.map((r) => r.map((c) => c.replace(/[\t\r\n]+/g, " ")).map((c) => (/[",;]/.test(c) ? `"${c.replaceAll('"', '""')}"` : c)).join("\t")).join("\n");
 
 function findColumns(rows: string[][], aliases: Record<string, string>): { at: number; columns: (Column | null)[] } | null {
   for (let at = 0; at < Math.min(rows.length, 15); at++) {
@@ -395,7 +408,8 @@ export function parseTable(rows: string[][], o: ParseOptions): ParsedList {
     const declared = `${clean("currency")} ${plain(rows[head.at]![head.columns.indexOf("cost")] ?? "")}`;
     const currency = word(ARS).test(declared) ? "ARS" : new RegExp(`(?<![a-z])(?:${USD})(?![a-z])`).test(declared) ? "USD" : null;
     const costCell = clean("cost");
-    const amount = readNumber(costCell.replace(/[^\d.,]/g, "").replace(/(\.\d{2})\d+$/, "$1"));
+    // Excel puede traer 450.123456. Tres decimales, en cambio, son miles: 1.250.
+    const amount = readNumber(costCell.replace(/[^\d.,]/g, "").replace(/(\.\d{2})\d{2,}$/, "$1"));
     const own = readPrice(new Line(costCell), null);
     const price = amount === null ? null : { cost: amount, currency: own?.currency ?? currency ?? o.profile.defaultCurrency, confidence: own?.currency || currency ? 97 : 88 };
     const colors = readColors(new Line(clean("color")));

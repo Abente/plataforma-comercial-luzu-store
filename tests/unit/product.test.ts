@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import inventory from "../../content/inventory.json";
 import { demoInventory } from "../../content/demo-inventory";
-import { INVENTORY_STATUSES, isPubliclyVisible, parseInventory, toPublicProduct, type InventoryRecord } from "@/domain/product";
+import { INVENTORY_STATUSES, isPubliclyVisible, parseInventory, toPublicProduct, type InventoryRecord } from "@/domain/inventory";
 
 const now = new Date("2026-12-26T12:00:00Z");
 const policy = { now, maxAgeHours: 72 };

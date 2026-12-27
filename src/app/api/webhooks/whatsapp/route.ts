@@ -1,4 +1,4 @@
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 import { env } from "@/config/env";
 import { conversationStarted } from "@/repositories/integrations";
 import { sameSecret, sign } from "@/services/signature";

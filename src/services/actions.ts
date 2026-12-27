@@ -6,7 +6,7 @@ import { recommend, type Recommendation } from "@/domain/advisor";
 import { productTitle } from "@/domain/product";
 import { estimateTradeIn, type QuoteStatus } from "@/domain/quote";
 import { advisorSchema, bookingSchema, repairSchema, tradeInSchema } from "@/domain/requests";
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 import { getBusiness } from "@/repositories/content";
 import { dbErrorCode } from "@/repositories/db";
 import { bookAppointment, cancelAppointment, loadQuoteInputs, saveRequest, type NewRequest } from "@/repositories/public-requests";

@@ -78,8 +78,8 @@ export function buildKpis(now: RawMetrics, before: RawMetrics, range: Range): Kp
   ];
 }
 
-const integer = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
-const decimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const integer = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0, signDisplay: "negative" });
+const decimal = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1, minimumFractionDigits: 1, signDisplay: "negative" });
 
 export function formatKpi(value: number | null, unit: Unit): string {
   if (value === null) return "Sin datos";
@@ -91,6 +91,7 @@ export function formatKpi(value: number | null, unit: Unit): string {
 
 export function formatDelta({ kind, value }: Kpi["delta"]): string {
   if (value === null) return "Sin período anterior para comparar";
-  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
-  return `${sign}${decimal.format(Math.abs(value))}${kind === "puntos" ? " puntos" : "%"}`;
+  const text = decimal.format(Math.abs(value));
+  const sign = text === "0,0" ? "" : value > 0 ? "+" : "−";
+  return `${sign}${text}${kind === "puntos" ? " puntos" : "%"}`;
 }

@@ -1,5 +1,5 @@
 import { addDays, isDay, weekdayOf } from "./dates";
-import { z } from "./zod";
+import * as z from "./zod";
 import { getModel, OTHER_MODEL } from "./iphone-models";
 
 /** Esquemas compartidos por cliente y servidor. El servidor siempre vuelve a validar. */

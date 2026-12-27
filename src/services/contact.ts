@@ -19,13 +19,13 @@ export function buildContact(business: Pick<Business, "whatsapp" | "instagram">,
 
 /** Suma el equipo elegido a un mensaje general. Si el mensaje ya habla de un equipo, una solicitud, una visita o una búsqueda, no lo toca. */
 export function withSelection(contact: ContactTarget, selection: Selection | null): ContactTarget {
-  if (!selection || !/^Ref: web-(?!agenda|busqueda)/m.test(contact.message)) return contact;
-  const message = contact.message.replace(/\n\nRef: /, `\n\nMe interesa: ${selection.title}, ${selection.detail}.\n\nRef: ${selection.sku} · `);
+  if (!selection || !/(?:^|\n)Ref: web-(?!agenda|busqueda)[a-z-]+$/.test(contact.message)) return contact;
+  const message = contact.message.replace(/\n\nRef: (?=web-[a-z-]+$)/, () => `\n\nMe interesa: ${selection.title}, ${selection.detail}.\n\nRef: ${selection.sku} · `);
   return { ...contact, message, href: contact.channel === "whatsapp" ? whatsappLink(contact.href.split("?")[0]!, message) : contact.href };
 }
 
-/** Todos los mensajes terminan con "Ref: [código ·] web-origen": de ahí sale el dato para medir. */
+/** Todos los mensajes terminan con "Ref: [código ·] web-origen": de ahí sale el dato para medir. Solo vale la última línea: el resto lo escribe el cliente. */
 export function contactOrigin(message: string): { origin?: string; sku?: string } {
-  const match = /Ref: (?:(\S+) · )?web-([a-z-]+)/.exec(message);
+  const match = /(?:^|\n)Ref: (?:(\S+) · )?web-([a-z-]+)$/.exec(message);
   return { origin: match?.[2], sku: match?.[1] };
 }

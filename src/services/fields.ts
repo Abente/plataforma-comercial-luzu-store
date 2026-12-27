@@ -1,7 +1,7 @@
 import { isDay } from "@/domain/dates";
 import { getModel } from "@/domain/iphone-models";
 import type { KeyOf } from "@/domain/operations";
-import { z } from "@/domain/zod";
+import * as z from "@/domain/zod";
 
 /** Campos de los formularios del panel: vacío es null, y cada error dice qué revisar. */
 export const blankToNull = (v: unknown) => (typeof v === "string" && v.trim() === "" ? null : v);

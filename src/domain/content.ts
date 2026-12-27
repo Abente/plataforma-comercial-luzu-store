@@ -1,4 +1,4 @@
-import { z } from "./zod";
+import * as z from "./zod";
 
 /** null significa "sin confirmar": la interfaz oculta el dato, nunca lo rellena. */
 export const businessSchema = z.strictObject({

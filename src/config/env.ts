@@ -1,5 +1,5 @@
 import "server-only";
-import { z } from "zod";
+import * as z from "zod";
 
 /** Una variable presente pero vacía equivale a no configurada. */
 const blank = (v: unknown) => (v === "" ? undefined : v);

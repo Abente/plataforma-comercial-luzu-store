@@ -1,6 +1,10 @@
 # Cambios
 
 ## Sin publicar
+- Páginas más livianas: entre 21% y 42% menos de JavaScript. La validación del inventario ya no viaja al navegador.
+- Listas de proveedores: «1.250» en una planilla son mil doscientos cincuenta, las notas con comas o comillas no desarman la tabla y los separadores mezclados quedan para revisar.
+- Correcciones: canje que daba USD 0, aviso de margen mínimo de más, celulares sin código de área o con «+54 9 11 15», origen de los mensajes y ceros con signo.
+- Pruebas de propiedades (`tests/unit/invariants.test.ts`): reglas demostradas por enumeración y búsqueda de contraejemplos.
 - Comparador rehecho: dos equipos frente a frente que se cambian en el lugar, preguntas en palabras simples, se marca qué importa y dice cuál gana y por qué. Ya no hace falta pasar por el catálogo.
 - Agendar: se elige un día y un turno de media hora (lunes a viernes de 10 a 18, sábados de 10 a 13, domingos cerrado) en lugar de «mañana o tarde».
 - Plan canje: en lugar de calificar el estado a ojo, el cliente responde por rayas en la pantalla, golpes en los bordes y tapa trasera. El estado sale de la peor respuesta, se muestra en el momento y se aclara que el valor es estimado.

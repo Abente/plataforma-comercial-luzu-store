@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { demoInventory } from "../../content/demo-inventory";
 import { recommend } from "@/domain/advisor";
 import { applyFilters, countActiveFilters, parseFilters } from "@/domain/catalog-filters";
-import { isPubliclyVisible, parseInventory, toPublicProduct } from "@/domain/product";
+import { isPubliclyVisible, parseInventory, toPublicProduct } from "@/domain/inventory";
 import type { AdvisorRequest } from "@/domain/requests";
 
 const products = parseInventory(demoInventory())
