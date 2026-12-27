@@ -1,15 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CatalogFilterBar, type FilterField } from "@/components/commerce/catalog-filters";
+import { ContactLink } from "@/components/commerce/contact-link";
 import { CompareTray } from "@/components/commerce/compare";
 import { EmptyStock } from "@/components/commerce/empty-stock";
 import { ProductCard } from "@/components/commerce/product-card";
 import { PageIntro } from "@/components/layout/page-intro";
+import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { applyFilters, countActiveFilters, NEED_LABEL, NEEDS, parseFilters, SORT_LABEL, SORTS, type CatalogFilters } from "@/domain/catalog-filters";
 import { formatStorage, IPHONE_MODELS } from "@/domain/iphone-models";
 import { CONDITION_LABEL, CONDITIONS, formatUsd, type PublicProduct } from "@/domain/product";
 import { getBusiness } from "@/repositories/content";
 import { getPublicProducts } from "@/services/catalog";
+import { buildContact } from "@/services/contact";
+import { wantedMessage } from "@/services/messages";
 
 export const metadata: Metadata = {
   title: "iPhone nuevos y usados",
@@ -93,9 +97,14 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
                 ))}
               </div>
             ) : (
-              <p className="mt-10 max-w-lg text-lg">
-                Ningún equipo publicado cumple con todo eso. Probá quitar un filtro, o escribinos y te avisamos qué hay parecido.
-              </p>
+              <div className="mt-6 rounded-panel bg-mist p-6 sm:p-10">
+                <h2 className="text-heading">No lo tenemos publicado. ¿Lo buscamos?</h2>
+                <p className="mt-3 max-w-lg text-soft">Mandanos lo que filtraste y te decimos si lo podemos conseguir o qué hay parecido.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <ContactLink contact={buildContact(business, wantedMessage(filters))} className={buttonClass("primary")}>Pedir este equipo</ContactLink>
+                  <ButtonLink href="/equipos" scroll={false} variant="secondary">Ver todos los equipos</ButtonLink>
+                </div>
+              </div>
             )}
           </>
         )}

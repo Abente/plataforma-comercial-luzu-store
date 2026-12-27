@@ -17,9 +17,9 @@ export function buildContact(business: Pick<Business, "whatsapp" | "instagram">,
     : { channel: "instagram", href: `https://ig.me/m/${business.instagram}`, message };
 }
 
-/** Suma el equipo elegido a un mensaje general. Si el mensaje ya habla de un equipo o de una solicitud, no lo toca. */
+/** Suma el equipo elegido a un mensaje general. Si el mensaje ya habla de un equipo, una solicitud, una visita o una búsqueda, no lo toca. */
 export function withSelection(contact: ContactTarget, selection: Selection | null): ContactTarget {
-  if (!selection || !/^Ref: web-/m.test(contact.message)) return contact;
+  if (!selection || !/^Ref: web-(?!agenda|busqueda)/m.test(contact.message)) return contact;
   const message = contact.message.replace(/\n\nRef: /, `\n\nMe interesa: ${selection.title}, ${selection.detail}.\n\nRef: ${selection.sku} · `);
   return { ...contact, message, href: contact.channel === "whatsapp" ? whatsappLink(contact.href.split("?")[0]!, message) : contact.href };
 }

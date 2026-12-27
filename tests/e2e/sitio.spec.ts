@@ -151,13 +151,81 @@ test("agendar desde la ficha mantiene el equipo aunque la agenda esté apagada",
   await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto(PRODUCT);
   await page.getByRole("link", { name: "Agendar para verlo" }).click();
+  await expect(page.getByRole("region", { name: "Equipo que te interesa" })).toContainText("iPhone 15 128 GB");
+  await page.getByRole("button", { name: "Preparar pedido" }).click();
+  await expect(page.getByText("Marcá al menos un día")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Ver o comprar un equipo" })).toBeChecked();
+  await choose(page, "Días que podés", "Sábado");
+  await choose(page, "Días que podés", "Martes");
+  await choose(page, "Horario", "A la tarde");
+  await page.getByLabel("Tu nombre").fill("Ana");
+  await page.getByRole("button", { name: "Preparar pedido" }).click();
+  await expect(page.getByText("Todavía no es un turno")).toBeVisible();
   const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "Coordinar una visita" }).click();
+  await page.getByRole("link", { name: "Copiar y abrir Instagram" }).click();
   await popup;
   await page.bringToFront();
   const message = await page.evaluate(() => navigator.clipboard.readText());
   expect(message).toContain("Me interesa: iPhone 15 128 GB");
+  expect(message).toContain("Días que puedo: martes, sábado");
   expect(message).toMatch(/Ref: DEMO-\S+ · web-agenda/);
+  expect(message.match(/Me interesa/g)).toHaveLength(1);
+});
+
+test("el aviso de copiado no tapa el botón y se va solo", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await page.goto(PRODUCT);
+  const consult = page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first();
+  const popup = page.waitForEvent("popup");
+  await consult.click();
+  await popup;
+  await page.bringToFront();
+  await expect(page.getByText("Copiamos tu mensaje")).toBeVisible();
+  await consult.click({ trial: true });
+  await expect(page.getByText("Copiamos tu mensaje")).toBeHidden({ timeout: 8000 });
+});
+
+test("compartir tiene nombre y copia el enlace", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(PRODUCT);
+  await page.getByRole("button", { name: "Compartir" }).click();
+  await expect(page.getByRole("button", { name: "Enlace copiado" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(PRODUCT);
+});
+
+test("sin resultados ofrece pedir ese equipo con lo que se filtró", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await page.goto("/equipos?precioMax=300&modelo=iphone-13-pro");
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "Pedir este equipo" }).click();
+  await popup;
+  await page.bringToFront();
+  const message = await page.evaluate(() => navigator.clipboard.readText());
+  expect(message).toContain("Modelo: iPhone 13 Pro");
+  expect(message).toContain("Presupuesto: hasta USD 300");
+  expect(message).toContain("Ref: web-busqueda");
+});
+
+test("la barra de comparar deja quitar cualquier equipo", async ({ page }) => {
+  await page.goto("/equipos");
+  const boxes = page.getByRole("checkbox", { name: /^Comparar / });
+  for (const i of [0, 1, 2]) await boxes.nth(i).check();
+  const remove = page.getByRole("complementary", { name: "Equipos para comparar" }).getByRole("button", { name: /^Quitar/ });
+  for (const left of [2, 1, 0]) {
+    await remove.first().click();
+    await expect(remove).toHaveCount(left);
+  }
+});
+
+test("la portada no salta al cargar la tipografía", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  const height = () => page.locator("h1").evaluate((h) => (h as HTMLElement).offsetHeight);
+  const loaded = await height();
+  await page.addStyleTag({ content: "h1 { font-family: 'Host respaldo' !important; }" });
+  expect(Math.abs((await height()) - loaded)).toBeLessThan(8);
 });
 
 test("comparador: hasta tres, con recomendación según el uso", async ({ page }) => {
@@ -196,7 +264,7 @@ test("servicio técnico: toma la falla del enlace y arma el pedido", async ({ pa
   await expect(page.getByRole("radio", { name: "Batería" })).toBeChecked();
   await page.getByLabel("Modelo").selectOption("iphone-13");
   await next(page);
-  await page.getByLabel("¿Qué hace y desde cuándo?").fill("Se apaga sola con 30 por ciento");
+  await page.getByLabel("¿Qué hace y desde cuándo?").fill("Dura poco");
   await choose(page, "¿Tiene golpes o roturas?", "No");
   await choose(page, "¿Se mojó?", "No sé");
   await choose(page, "¿Lo repararon antes?", "No");
@@ -204,6 +272,7 @@ test("servicio técnico: toma la falla del enlace y arma el pedido", async ({ pa
   await page.getByLabel("Tu nombre").fill("Leo");
   await page.getByRole("button", { name: "Preparar pedido" }).click();
   await expect(page.getByLabel("Mensaje para enviar")).toContainText("Falla: Batería");
+  await expect(page.getByLabel("Mensaje para enviar")).toContainText("Qué le pasa: Dura poco");
   await expect(page.getByLabel("Mensaje para enviar")).toContainText(/Ref: S-/);
 });
 

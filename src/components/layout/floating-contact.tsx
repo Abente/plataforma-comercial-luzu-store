@@ -2,13 +2,16 @@
 
 import { usePathname } from "next/navigation";
 import { ContactLink } from "@/components/commerce/contact-link";
+import { compareList } from "@/components/commerce/visit";
 import type { ContactTarget } from "@/services/contact";
 
-/** En móvil se oculta donde taparía otra acción: la barra de la ficha y los formularios. */
+/** En móvil se oculta donde taparía otra acción: la barra de la ficha, la de comparar y los formularios. */
 const HIDDEN_ON_MOBILE = /^\/(equipos\/.+|plan-canje|servicio-tecnico|asesor|agendar|comparar|turno|reparacion)/;
 
 export function FloatingContact({ contact }: { contact: ContactTarget }) {
-  const hidden = HIDDEN_ON_MOBILE.test(usePathname());
+  const path = usePathname();
+  const comparing = (compareList.use() ?? []).length > 0 && path === "/equipos";
+  const hidden = comparing || HIDDEN_ON_MOBILE.test(path);
   return (
     <div className={`fixed bottom-5 right-5 z-30 ${hidden ? "hidden lg:block" : ""}`}>
       <ContactLink

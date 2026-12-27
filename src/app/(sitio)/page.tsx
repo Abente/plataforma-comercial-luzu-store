@@ -96,7 +96,8 @@ export default async function HomePage() {
       <section className="on-dark relative overflow-hidden bg-forest text-white">
         <div className="shell grid items-center lg:min-h-[calc(100svh-4.5rem)] lg:max-h-[56rem] lg:grid-cols-[1.02fr_1fr] lg:pb-0">
           <div className="pt-12 sm:pt-16 lg:py-16">
-            <h1 className="text-display">Tu próximo iPhone empieza acá.</h1>
+            {/* En el celular corta siempre igual, también con la tipografía del sistema: la portada no salta al cargar. */}
+            <h1 className="text-display max-sm:max-w-[19rem]">Tu próximo iPhone empieza acá.</h1>
             <p className="mt-6 max-w-lg text-lg text-white/85 lg:text-xl">
               Encontrá el equipo ideal para vos, entregá tu iPhone como parte de pago o consultá con nuestros especialistas.
             </p>

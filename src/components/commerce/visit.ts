@@ -12,8 +12,8 @@ export const customer = createSessionStore<{ name: string; phone: string; instag
 /** De dónde llegó, si el enlace lo dice (utm_source / utm_campaign). */
 export const campaign = createSessionStore<string>("luzu:campana");
 
-export const rememberCustomer = (next: { name: string; phone: string; instagram?: string }) =>
-  customer.set({ name: next.name, phone: next.phone, instagram: next.instagram ?? customer.get()?.instagram ?? "" });
+export const rememberCustomer = (next: { name: string; phone?: string; instagram?: string }) =>
+  customer.set({ name: next.name, phone: next.phone ?? customer.get()?.phone ?? "", instagram: next.instagram ?? customer.get()?.instagram ?? "" });
 
 /** Medición propia y anónima. Un clic es intención: no equivale a conversación ni a venta. */
 export function track(type: string, detail: { origin?: string; sku?: string } = {}) {

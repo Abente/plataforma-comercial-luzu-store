@@ -9,6 +9,9 @@ const host = localFont({
   variable: "--font-host",
   weight: "300 800",
   display: "swap",
+  // Medidas propias en globals.css: las automáticas eran más anchas y el texto saltaba al cargar.
+  adjustFontFallback: false,
+  fallback: ["Host respaldo"],
 });
 
 export const viewport: Viewport = { themeColor: "#10271e" };

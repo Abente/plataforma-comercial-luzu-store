@@ -1,5 +1,7 @@
+import { NEED_LABEL, type CatalogFilters } from "@/domain/catalog-filters";
+import { APPOINTMENT_REASON_LABEL } from "@/domain/operations";
 import { formatStorage, getModel, OTHER_MODEL } from "@/domain/iphone-models";
-import { CONDITION_LABEL, formatUsd, productTitle, type PublicProduct } from "@/domain/product";
+import { CONDITION_LABEL, formatUsd, productTitle, type PublicProduct, type Selection } from "@/domain/product";
 import {
   CONDITION_PREFERENCE_LABEL,
   COSMETIC_LABEL,
@@ -12,6 +14,10 @@ import {
   type AdvisorRequest,
   type RepairRequest,
   type TradeInRequest,
+  VISIT_DAY_LABEL,
+  VISIT_DAYS,
+  VISIT_TIME_LABEL,
+  type VisitRequest,
 } from "@/domain/requests";
 
 export const generalMessage = (origin: string) =>
@@ -84,5 +90,39 @@ export function advisorMessage(r: AdvisorRequest, picks: PublicProduct[]): strin
     picks.length > 0 && `Me recomendó: ${picks.map((p) => `${productTitle(p)} (${p.sku})`).join(", ")}`,
     "",
     "Ref: web-asesor",
+  ]);
+}
+
+export function visitMessage(r: VisitRequest, selected?: Selection): string {
+  const days = VISIT_DAYS.filter((d) => r.days.includes(d)).map((d) => VISIT_DAY_LABEL[d].toLowerCase()).join(", ");
+  return lines([
+    `Hola Luzu! Soy ${r.name} y quiero coordinar una visita.`,
+    "",
+    `Motivo: ${APPOINTMENT_REASON_LABEL[r.reason]}`,
+    `Días que puedo: ${days}`,
+    `Horario: ${VISIT_TIME_LABEL[r.time].toLowerCase()}`,
+    selected !== undefined && `Me interesa: ${selected.title}, ${selected.detail}.`,
+    "",
+    `Ref: ${selected ? `${selected.sku} · ` : ""}web-agenda`,
+  ]);
+}
+
+/** Pedido de un equipo que no está publicado, con lo que el cliente ya filtró. */
+export function wantedMessage(f: CatalogFilters): string {
+  const model = f.modelo ? getModel(f.modelo)?.name : f.generacion;
+  return lines([
+    "Hola Luzu! Busqué en la web y no encontré lo que quiero. ¿Lo pueden conseguir?",
+    "",
+    model !== undefined && `Modelo: ${model}`,
+    f.capacidad !== undefined && `Capacidad: ${formatStorage(f.capacidad)}`,
+    f.condicion !== undefined && `Condición: ${CONDITION_LABEL[f.condicion].toLowerCase()}`,
+    f.bateriaMin !== undefined && `Batería: ${f.bateriaMin}% o más`,
+    f.uso !== undefined && `Me importa: ${NEED_LABEL[f.uso].toLowerCase()}`,
+    f.precioMax !== undefined && `Presupuesto: hasta ${formatUsd(f.precioMax)}`,
+    f.entrega !== undefined && `Entrega: ${f.entrega === "inmediata" ? "inmediata" : "puede ser por encargo"}`,
+    f.toma !== undefined && `Entrego un equipo, estimado en la web en ${formatUsd(f.toma)}`,
+    f.aporte !== undefined && `Puedo sumar: ${formatUsd(f.aporte)}`,
+    "",
+    "Ref: web-busqueda",
   ]);
 }

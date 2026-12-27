@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-**Último estado verificado: 26/12/2026**, rama `claude/plataforma-comercial`. Sin publicar. Resultados de las pruebas en TESTING.md.
+**Último estado verificado: 27/12/2026**, rama `claude/plataforma-comercial`. Sin publicar. Resultados de las pruebas en TESTING.md.
 
 ## Auditoría de funcionalidades
 
@@ -15,7 +15,7 @@
 | Mensajes de WhatsApp | Parcial | Parcial: **falta el número**. Mientras tanto, Instagram |
 | Guardar canjes y consultas técnicas | Simulada: armaba el mensaje y lo aclaraba | Con base. Sin base, sigue armando el mensaje |
 | Cotización preliminar | Pendiente | Con base. **Apagada hasta cargar tablas autorizadas** |
-| Agenda con confirmación | Pendiente | Con base. **Apagada hasta cargar horarios** |
+| Agenda con confirmación | Pendiente | Con base. **Apagada hasta cargar horarios**: mientras tanto arma un pedido de visita por mensaje, que no reserva |
 | Panel, roles y auditoría | Pendiente | Con base |
 | Indicadores, ventas, costos y rentabilidad | Pendiente | Con base |
 | Clientes, seguimientos y permisos | Pendiente | Con base |

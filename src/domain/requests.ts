@@ -140,7 +140,7 @@ export const repairSchema = z
     ...modelFields,
     ...contactFields,
     fault: z.enum(FAULTS, requiredChoice),
-    symptoms: text(600).min(10, "Contanos un poco más: qué hace, desde cuándo"),
+    symptoms: text(600).min(3, "Contanos qué le pasa, aunque sea en pocas palabras"),
     physicalDamage: z.enum(YES_NO_UNSURE, requiredChoice),
     liquid: z.enum(YES_NO_UNSURE, requiredChoice),
     repaired: z.enum(YES_NO_UNSURE, requiredChoice),
@@ -195,3 +195,19 @@ export const bookingSchema = z.object({
   sku: text(40),
 });
 export type BookingRequest = z.infer<typeof bookingSchema>;
+
+/** Preferencia del cliente cuando no hay agenda publicada. No son horarios de atención. */
+export const VISIT_DAYS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"] as const;
+export const VISIT_DAY_LABEL: Record<(typeof VISIT_DAYS)[number], string> = {
+  lunes: "Lunes", martes: "Martes", miercoles: "Miércoles", jueves: "Jueves", viernes: "Viernes", sabado: "Sábado", domingo: "Domingo",
+};
+export const VISIT_TIMES = ["manana", "tarde", "indistinto"] as const;
+export const VISIT_TIME_LABEL: Record<(typeof VISIT_TIMES)[number], string> = { manana: "A la mañana", tarde: "A la tarde", indistinto: "Me da igual" };
+
+export const visitSchema = z.object({
+  name: contactFields.name,
+  reason: bookingSchema.shape.reason,
+  days: z.array(z.enum(VISIT_DAYS)).min(1, "Marcá al menos un día"),
+  time: z.enum(VISIT_TIMES, requiredChoice),
+});
+export type VisitRequest = z.infer<typeof visitSchema>;

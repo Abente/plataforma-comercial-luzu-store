@@ -32,18 +32,18 @@ export function CompareTray() {
   if (list.length === 0) return null;
   return (
     <aside aria-label="Equipos para comparar" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="shell flex items-center justify-between gap-4 pr-24!">
-        <ul className="flex min-w-0 flex-wrap gap-x-4 text-sm">
+      <div className="shell flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:pr-24!">
+        <ul className="flex min-w-0 gap-x-2 overflow-x-auto text-sm">
           {list.map((p) => (
-            <li key={p.slug} className="flex items-center gap-1">
-              <span className="truncate">{p.title}</span>
-              <button type="button" aria-label={`Quitar ${p.title}`} onClick={() => compareList.set(list.filter((x) => x.slug !== p.slug))} className="grid size-7 place-items-center"><X aria-hidden className="size-4" /></button>
+            <li key={p.slug} className="flex shrink-0 items-center rounded-control bg-mist pl-3">
+              <span>{p.title}</span>
+              <button type="button" aria-label={`Quitar ${p.title}`} onClick={() => compareList.set(list.filter((x) => x.slug !== p.slug))} className="grid size-11 place-items-center"><X aria-hidden className="size-4" /></button>
             </li>
           ))}
         </ul>
         {list.length > 1
           ? <ButtonLink href={compareHref(list.map((p) => p.slug))} className="shrink-0">Comparar ({list.length})</ButtonLink>
-          : <p className="shrink-0 text-sm text-soft">Elegí otro</p>}
+          : <p className="shrink-0 text-sm text-soft">Elegí otro para comparar</p>}
       </div>
     </aside>
   );

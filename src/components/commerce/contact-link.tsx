@@ -1,10 +1,13 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { X } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 import { InstagramIcon, WhatsappIcon } from "@/components/ui/brand-icons";
 import type { Selection } from "@/domain/product";
 import { contactOrigin, withSelection, type ContactTarget } from "@/services/contact";
 import { selectedProduct, track } from "./visit";
+
+const NOTICE_MS = 5000;
 
 interface Props {
   contact: ContactTarget;
@@ -20,6 +23,19 @@ interface Props {
 export function ContactLink({ contact: base, className, children, label, select }: Props) {
   const contact = withSelection(base, selectedProduct.use());
   const [copied, setCopied] = useState(false);
+
+  // Instagram se abre en otra pestaña: el aviso recién empieza a correr cuando el cliente lo puede leer.
+  useEffect(() => {
+    if (!copied) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const run = () => {
+      clearTimeout(timer);
+      if (document.visibilityState === "visible") timer = setTimeout(() => setCopied(false), NOTICE_MS);
+    };
+    run();
+    document.addEventListener("visibilitychange", run);
+    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", run); };
+  }, [copied]);
   const isWhatsapp = contact.channel === "whatsapp";
   const Icon = isWhatsapp ? WhatsappIcon : InstagramIcon;
 
@@ -49,15 +65,12 @@ export function ContactLink({ contact: base, className, children, label, select 
         <Icon className="size-5 shrink-0" />
         {children}
       </a>
-      <span
-        role="status"
-        className={
-          copied
-            ? "fixed inset-x-4 bottom-6 z-50 mx-auto max-w-sm rounded-control bg-ink px-5 py-4 text-center text-base text-white shadow-xl"
-            : "sr-only"
-        }
-      >
-        {copied && "Copiamos tu mensaje. Pegalo en el chat de Instagram."}
+      {/* Por encima de la barra de la ficha, para no tapar el botón que se acaba de tocar. */}
+      <span className={copied ? "on-dark fixed inset-x-4 bottom-32 z-50 mx-auto flex max-w-sm items-center gap-2 rounded-control bg-ink py-2 pl-5 pr-2 text-left text-base font-normal text-white shadow-xl lg:bottom-6" : "sr-only"}>
+        <span role="status" className="flex-1">{copied && "Copiamos tu mensaje. Pegalo en el chat de Instagram."}</span>
+        {copied && (
+          <button type="button" aria-label="Cerrar aviso" onClick={() => setCopied(false)} className="grid size-11 shrink-0 place-items-center"><X aria-hidden className="size-5" /></button>
+        )}
       </span>
     </>
   );

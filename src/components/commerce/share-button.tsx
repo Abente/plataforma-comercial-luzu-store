@@ -20,9 +20,13 @@ export function ShareButton({ title, text, sku }: { title: string; text: string;
     }
   };
   return (
+    <>
     <button type="button" onClick={share} className="inline-flex min-h-11 items-center gap-2 font-medium text-luzu">
       <Share2 aria-hidden className="size-5" />
-      <span role="status">{copied ? "Enlace copiado" : "Compartir"}</span>
+      {copied ? "Enlace copiado" : "Compartir"}
     </button>
+    {/* Fuera del botón: adentro, el botón queda sin nombre para los lectores de pantalla. */}
+    <span role="status" className="sr-only">{copied && "Enlace copiado"}</span>
+    </>
   );
 }

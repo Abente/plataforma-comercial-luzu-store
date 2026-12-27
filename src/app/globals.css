@@ -1,5 +1,25 @@
 @import "tailwindcss";
 
+/* Arial con el ancho y el alto de Host Grotesk, para que nada se mueva cuando llega la tipografía. */
+@font-face {
+  font-family: "Host respaldo";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 300 500;
+  size-adjust: 102.9%;
+  ascent-override: 98.6%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Host respaldo";
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 501 800;
+  size-adjust: 96.3%;
+  ascent-override: 105.4%;
+  descent-override: 32.7%;
+  line-gap-override: 0%;
+}
+
 /* Tokens de marca. Los componentes usan estos nombres, nunca valores hex. */
 @theme {
   --color-*: initial;

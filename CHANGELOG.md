@@ -1,6 +1,11 @@
 # Cambios
 
 ## Sin publicar
+- Agendar ya no es un callejón: sin horarios publicados se arma un pedido de visita con días y horario preferidos.
+- Búsqueda sin resultados: botón para pedir ese equipo con los filtros incluidos.
+- El aviso de mensaje copiado no tapa el botón, se cierra y se va solo.
+- Barra de comparar usable en el celular, «Compartir» con nombre accesible y portada sin salto al cargar.
+- Servicio técnico acepta descripciones cortas.
 - Inventario híbrido: la web distingue «Entrega inmediata» y «Disponible por encargo», con sus condiciones, filtros y orden.
 - Panel: importador de listas de proveedores, ofertas, reglas de precio, oportunidades con motivos, «Mi criterio», encargos con seña y tablero de abastecimiento.
 - Fotos reales de iPhone con licencia libre en lugar de ilustraciones, con página de créditos.
