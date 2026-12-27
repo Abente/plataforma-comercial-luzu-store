@@ -5,10 +5,11 @@ import Link from "next/link";
 import { EmptyStock } from "@/components/commerce/empty-stock";
 import { FaqList } from "@/components/commerce/faq-list";
 import { ProductCard } from "@/components/commerce/product-card";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClass } from "@/components/ui/button";
 import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
-import { FAULT_LABEL, type FAULTS } from "@/domain/requests";
+import type { PublicProduct } from "@/domain/product";
+import type { FAULTS } from "@/domain/requests";
 import { getBusiness, getFaqs, getTestimonials } from "@/repositories/content";
 import { getFeaturedProducts, getPublicProducts } from "@/services/catalog";
 import heroImage from "../../../public/img/hero.webp";
@@ -30,7 +31,7 @@ const PATHS = [
     text: "Mirá los de entrega inmediata y los que traemos por encargo, o respondé siete preguntas y te mostramos cuáles te convienen.",
     href: "/equipos",
     action: "Ver equipos",
-    extra: { href: "/asesor", label: "Encontrar mi iPhone ideal" },
+    extra: { href: "/asesor", label: "Ayudame a elegir" },
     style: "on-dark bg-luzu text-white",
     muted: "text-white/85",
   },
@@ -58,12 +59,12 @@ const TRADE_STEPS = [
   ["Traelo y llevate el nuevo", "Revisamos el equipo juntos y pagás solo la diferencia."],
 ];
 
-const SERVICES: { fault: (typeof FAULTS)[number]; label?: string; text: string }[] = [
-  { fault: "bateria", label: "Cambio de batería", text: "Se descarga rápido o se apaga sola." },
-  { fault: "pantalla", label: "Cambio de pantalla", text: "Vidrio roto, manchas o táctil que no responde." },
-  { fault: "carga", label: "Problemas de carga", text: "No carga, carga lento o hay que mover el cable." },
-  { fault: "no-se", label: "Diagnóstico", text: "Algo anda mal y no sabés qué es." },
-  { fault: "otra", label: "Otras reparaciones", text: "Cámara, audio, botones y más." },
+const SERVICES: { fault: (typeof FAULTS)[number]; label: string }[] = [
+  { fault: "bateria", label: "Cambio de batería" },
+  { fault: "pantalla", label: "Cambio de pantalla" },
+  { fault: "carga", label: "Problemas de carga" },
+  { fault: "otra", label: "Otra falla" },
+  { fault: "no-se", label: "No sé qué tiene" },
 ];
 
 export default async function HomePage() {
@@ -74,7 +75,9 @@ export default async function HomePage() {
     getFaqs(),
     getTestimonials(),
   ]);
-  const shown = featured.length > 0 ? featured : all.slice(0, 3);
+  // Primero lo que se puede llevar hoy.
+  const now = (p: PublicProduct) => p.delivery === "inmediata";
+  const shown = (featured.length > 0 ? featured : all.slice(0, 3)).toSorted((a, b) => Number(now(b)) - Number(now(a)));
 
   return (
     <>
@@ -95,14 +98,16 @@ export default async function HomePage() {
 
       <section className="on-dark relative overflow-hidden bg-forest text-white">
         <div className="shell grid items-center lg:min-h-[calc(100svh-4.5rem)] lg:max-h-[56rem] lg:grid-cols-[1.02fr_1fr] lg:pb-0">
-          <div className="pt-12 sm:pt-16 lg:py-16">
+          <div className="pt-9 sm:pt-16 lg:py-16">
             {/* En el celular corta siempre igual, también con la tipografía del sistema: la portada no salta al cargar. */}
             <h1 className="text-display max-sm:max-w-[19rem]">Tu próximo iPhone empieza acá.</h1>
             <p className="mt-6 max-w-lg text-lg text-white/85 lg:text-xl">
               Encontrá el equipo ideal para vos, entregá tu iPhone como parte de pago o consultá con nuestros especialistas.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <ButtonLink href="/equipos" variant="light">Ver equipos disponibles</ButtonLink>
+              {all.some(now)
+                ? <ButtonLink href="/equipos?entrega=inmediata" variant="light">Ver entrega inmediata</ButtonLink>
+                : <ButtonLink href="/equipos" variant="light">Ver equipos</ButtonLink>}
               <ButtonLink href="/plan-canje" variant="outline-light">Cotizar mi iPhone</ButtonLink>
             </div>
             <p className="mt-6 max-w-lg text-white/85">
@@ -111,39 +116,26 @@ export default async function HomePage() {
             </p>
           </div>
         </div>
-        <div className="relative mt-10 aspect-[5/4] sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[47%]">
+        <div className="relative mt-8 aspect-[3/2] sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:mt-0 lg:aspect-auto lg:w-[47%]">
           <Image src={heroImage} alt="" fill preload sizes="(min-width: 1024px) 47vw, 100vw" className="object-cover object-left-top" />
         </div>
       </section>
 
-      <section className="shell section">
-        <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-title">Equipos destacados</h2>
-          {shown.length > 0 && <ButtonLink href="/equipos" variant="ghost">Ver todos los equipos</ButtonLink>}
-        </div>
-        {shown.length > 0 ? (
-          <div className="grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
-            {shown.map((p) => <ProductCard key={p.id} product={p} business={business} origin="inicio" />)}
-          </div>
-        ) : (
-          <EmptyStock business={business} />
-        )}
-      </section>
-
-      <section className="shell pb-[clamp(4.5rem,9vw,8.5rem)]">
+      <section className="shell pb-[clamp(3.5rem,9vw,8.5rem)] pt-10 sm:pt-[clamp(4.5rem,9vw,8.5rem)]">
         <h2 className="max-w-3xl text-title">¿Qué necesitás hoy?</h2>
-        <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-3">
           {PATHS.map((path) => (
-            <div key={path.href} className={`flex flex-col rounded-panel p-7 sm:p-9 lg:min-h-[26rem] ${path.style}`}>
-              <h3 className="max-w-[9ch] text-[2.1rem] leading-[1.04] tracking-tight lg:text-[2.6rem]">{path.title}</h3>
-              <p className={`mt-4 max-w-md ${path.muted}`}>{path.text}</p>
-              <div className="mt-auto flex flex-col items-start gap-1 pt-8">
-                <Link href={path.href} className="group inline-flex min-h-11 items-center gap-2 text-lg font-semibold">
+            <div key={path.href} className={`relative flex flex-col rounded-panel p-5 sm:p-9 lg:min-h-[24rem] ${path.style}`}>
+              <h3 className="text-heading lg:max-w-[9ch] lg:text-[2.6rem] lg:leading-[1.04] lg:tracking-tight">{path.title}</h3>
+              <p className={`mt-4 max-w-md max-sm:hidden ${path.muted}`}>{path.text}</p>
+              <div className="mt-auto flex flex-wrap items-center gap-x-6 sm:flex-col sm:items-start sm:gap-1 sm:pt-8">
+                {/* El enlace cubre la tarjeta: en el celular se toca en cualquier parte. */}
+                <Link href={path.href} className="group inline-flex min-h-11 items-center gap-2 text-lg font-semibold after:absolute after:inset-0 after:rounded-panel">
                   {path.action}
                   <ArrowRight aria-hidden className="size-5 transition-transform group-hover:translate-x-1" />
                 </Link>
                 {path.extra && (
-                  <Link href={path.extra.href} className="inline-flex min-h-11 items-center underline underline-offset-4">{path.extra.label}</Link>
+                  <Link href={path.extra.href} className="relative z-10 inline-flex min-h-11 items-center underline underline-offset-4">{path.extra.label}</Link>
                 )}
               </div>
             </div>
@@ -151,8 +143,25 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="shell pb-[clamp(3.5rem,9vw,8.5rem)]">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 sm:mb-10">
+          <h2 className="text-title">Equipos destacados</h2>
+          {shown.length > 0 && <ButtonLink href="/equipos" variant="ghost" className="max-sm:-ml-4">Ver todos los equipos</ButtonLink>}
+        </div>
+        {shown.length > 0 ? (
+          // En el celular es una fila que se desliza y deja asomar el siguiente equipo.
+          <ul className="flex snap-x gap-4 max-sm:-mx-5 max-sm:scroll-px-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:pb-3 sm:grid sm:grid-cols-2 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-3">
+            {shown.map((p) => (
+              <li key={p.id} className="snap-start max-sm:w-[62%] max-sm:shrink-0"><ProductCard product={p} business={business} origin="inicio" /></li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyStock business={business} />
+        )}
+      </section>
+
       <section aria-label="Por qué comprar en Luzu" className="border-y border-line">
-        <dl className="shell grid gap-x-8 gap-y-7 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-14">
+        <dl className="shell grid gap-x-6 gap-y-6 py-9 max-sm:grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 lg:py-14">
           {TRUST.map(([term, text]) => (
             <div key={term}>
               <dt className="font-semibold leading-snug">{term}</dt>
@@ -164,11 +173,11 @@ export default async function HomePage() {
 
       <section className="bg-tint">
         <div className="shell section grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 38rem, 92vw" className="w-full rounded-panel" />
+          <Image src={tradeImage} alt="" sizes="(min-width: 1024px) 38rem, 92vw" className="w-full rounded-panel max-lg:hidden" />
           <div>
             <h2 className="text-title">Tu iPhone actual vale plata.</h2>
             <p className="mt-5 max-w-lg text-lg">Entregalo como parte de pago y aboná solo la diferencia.</p>
-            <ol className="mt-9 grid gap-6">
+            <ol className="mt-7 grid gap-4 sm:mt-9 sm:gap-6">
               {TRADE_STEPS.map(([title, text], i) => (
                 <li key={title} className="grid grid-cols-[2.25rem_1fr]">
                   <span aria-hidden className="text-heading font-medium leading-tight text-leaf">{i + 1}</span>
@@ -190,16 +199,10 @@ export default async function HomePage() {
             <h2 className="text-title">Servicio técnico para tu iPhone</h2>
             <p className="mt-5 max-w-lg text-lg text-soft">Elegí lo que más se parece a tu problema. El presupuesto lo confirmamos después de revisar el equipo.</p>
           </div>
-          <ul className="border-t border-line">
+          <ul className="flex flex-wrap content-start gap-2 sm:gap-3">
             {SERVICES.map((s) => (
-              <li key={s.fault} className="border-b border-line">
-                <Link href={`/servicio-tecnico?falla=${s.fault}`} className="group flex items-center justify-between gap-4 py-4">
-                  <span>
-                    <span className="block text-lg font-semibold group-hover:text-leaf">{s.label ?? FAULT_LABEL[s.fault]}</span>
-                    <span className="text-soft">{s.text}</span>
-                  </span>
-                  <ArrowRight aria-hidden className="size-5 shrink-0 text-leaf transition-transform group-hover:translate-x-1" />
-                </Link>
+              <li key={s.fault}>
+                <Link href={`/servicio-tecnico?falla=${s.fault}`} className={buttonClass("secondary", "px-5!")}>{s.label}</Link>
               </li>
             ))}
           </ul>

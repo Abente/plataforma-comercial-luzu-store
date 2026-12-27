@@ -31,13 +31,11 @@ function buildFields(products: PublicProduct[]): FilterField[] {
   return [
     { name: "precioMax", label: "Presupuesto", any: "Sin límite", options: steps.map((s) => ({ value: String(s), label: `Hasta ${formatUsd(s)}` })) },
     { name: "uso", label: "Lo que más usás", any: "Todo", options: NEEDS.map((n) => ({ value: n, label: NEED_LABEL[n] })) },
-    { name: "generacion", label: "Generación", any: "Todas", options: [...new Set(models.map((m) => m.generation))].map((g) => ({ value: g, label: g })) },
-    { name: "modelo", label: "Modelo", any: "Todos", options: models.map((m) => ({ value: m.id, label: m.name })) },
-    { name: "entrega", label: "Entrega", any: "Cualquiera", options: [{ value: "inmediata", label: "Inmediata" }, { value: "encargo", label: "Por encargo" }] },
-    { name: "condicion", label: "Condición", any: "Nuevo y usado", options: CONDITIONS.map((c) => ({ value: c, label: CONDITION_LABEL[c] })) },
-    { name: "capacidad", label: "Capacidad", any: "Todas", options: storages.map((s) => ({ value: String(s), label: formatStorage(s) })) },
-    { name: "bateriaMin", label: "Batería", any: "Cualquiera", options: [80, 85, 90, 95].map((b) => ({ value: String(b), label: `${b}% o más` })) },
     { name: "orden", label: "Orden", options: SORTS.map((s) => ({ value: s, label: SORT_LABEL[s] })) },
+    { name: "modelo", more: true, label: "Modelo", any: "Todos", options: models.map((m) => ({ value: m.id, label: m.name })) },
+    { name: "condicion", more: true, label: "Condición", any: "Nuevo y usado", options: CONDITIONS.map((c) => ({ value: c, label: CONDITION_LABEL[c] })) },
+    { name: "capacidad", more: true, label: "Capacidad", any: "Todas", options: storages.map((s) => ({ value: String(s), label: formatStorage(s) })) },
+    { name: "bateriaMin", more: true, label: "Batería", any: "Cualquiera", options: [80, 85, 90, 95].map((b) => ({ value: String(b), label: `${b}% o más` })) },
   ];
 }
 
@@ -55,8 +53,8 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
     <>
       <PageIntro title="Equipos">
         <p>
-          Los de entrega inmediata te los llevás sin seña, con cita previa. Los de por encargo los traemos para vos: primero confirmamos que estén y después se señan. ¿No sabés cuál elegir?{" "}
-          <Link href="/asesor" className="font-medium text-luzu underline underline-offset-4">Te ayudamos a encontrarlo</Link>.
+          Entrega inmediata, sin seña. Por encargo, primero confirmamos.{" "}
+          <Link href="/asesor" className="inline-block font-medium text-luzu underline underline-offset-4">Ayudame a elegir</Link>
         </p>
       </PageIntro>
       <div className="shell pb-28">
@@ -64,14 +62,14 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
           <EmptyStock business={business} />
         ) : (
           <>
-            <nav aria-label="Ver" className="mb-6 flex flex-wrap gap-2">
+            <nav aria-label="Ver" className="mb-4 flex gap-2 max-sm:-mx-5 max-sm:overflow-x-auto max-sm:px-5 max-sm:py-1 sm:mb-6 sm:flex-wrap">
               {QUICK.filter(([, q]) => applyFilters(all, parseFilters(q)).length > 0).map(([label, q]) => {
                 const keys = ["entrega", "destacados", "condicion"] as const;
                 const active = keys.every((k) => (filters[k] ?? undefined) === q[k]);
                 // Cambia solo el grupo: el presupuesto y el canje que ya cargó el cliente se conservan.
                 const rest = Object.entries(filters).filter(([k, v]) => v !== undefined && !(k === "orden" && v === "novedades") && !keys.some((x) => x === k)).map(([k, v]) => [k, String(v)]);
                 const query = new URLSearchParams([...rest, ...Object.entries(q)] as [string, string][]).toString();
-                return <Link key={label} href={query ? `/equipos?${query}` : "/equipos"} scroll={false} aria-current={active || undefined} className="inline-flex min-h-11 items-center rounded-full border border-field px-4 font-medium aria-[current=true]:border-luzu aria-[current=true]:bg-luzu aria-[current=true]:text-white">{label}</Link>;
+                return <Link key={label} href={query ? `/equipos?${query}` : "/equipos"} scroll={false} aria-current={active || undefined} className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-field px-4 font-medium aria-[current=true]:border-luzu aria-[current=true]:bg-luzu aria-[current=true]:text-white">{label}</Link>;
               })}
             </nav>
             <CatalogFilterBar fields={buildFields(all)} values={filters} activeCount={countActiveFilters(filters)} />
@@ -81,7 +79,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
                 {filters.aporte ? ` Con ${formatUsd(filters.aporte)} más, llegás a ${formatUsd(filters.toma + filters.aporte)}.` : " Decinos cuánto podés sumar y te mostramos cuáles te alcanzan."}
               </p>
             )}
-            <p role="status" className="mt-8 text-soft">
+            <p role="status" className="mt-4 text-soft sm:mt-8">
               {products.length === 1 ? "1 equipo" : `${products.length} equipos`}
               {countActiveFilters(filters) > 0 && (
                 <>
@@ -91,9 +89,9 @@ export default async function CatalogPage({ searchParams }: PageProps<"/equipos"
               )}
             </p>
             {products.length > 0 ? (
-              <div className="mt-6 grid gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-9 sm:mt-6 sm:gap-x-6 sm:gap-y-14 lg:grid-cols-3">
                 {products.map((p, i) => (
-                  <ProductCard key={p.id} preload={i === 0} product={p} business={business} origin="catalogo" headingLevel="h2" />
+                  <ProductCard key={p.id} preload={i < 2} product={p} business={business} origin="catalogo" headingLevel="h2" />
                 ))}
               </div>
             ) : (

@@ -2,7 +2,7 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { CatalogFilters } from "@/domain/catalog-filters";
 
 export interface FilterField {
@@ -11,7 +11,12 @@ export interface FilterField {
   /** Texto de la opción vacía. Sin él, el campo siempre tiene valor (orden). */
   any?: string;
   options: { value: string; label: string }[];
+  /** Va dentro de «Más filtros». */
+  more?: boolean;
 }
+
+/** Se eligen con los botones de arriba o vienen en un enlace: viajan ocultos para que cambiar otro filtro no los pierda. */
+const CARRIED = ["destacados", "entrega", "generacion"] as const;
 
 interface Props {
   fields: FilterField[];
@@ -23,6 +28,7 @@ interface Props {
 export function CatalogFilterBar({ fields, values, activeCount }: Props) {
   const router = useRouter();
   const form = useRef<HTMLFormElement>(null);
+  const [showMore, setShowMore] = useState(fields.some((f) => f.more && values[f.name] !== undefined));
   const [pending, startTransition] = useTransition();
 
   // "Quitar filtros" y el botón Atrás cambian la URL, no el formulario: se vuelve a sincronizar.
@@ -41,36 +47,41 @@ export function CatalogFilterBar({ fields, values, activeCount }: Props) {
     startTransition(() => router.replace(qs ? `/equipos?${qs}` : "/equipos", { scroll: false }));
   };
 
+  const select = (f: FilterField) => (
+    <label key={f.name} className="block text-sm font-medium">
+      {f.label}
+      <select
+        name={f.name}
+        defaultValue={String(values[f.name] ?? "")}
+        onChange={apply}
+        className="select-arrow mt-1.5 block h-12 w-full rounded-control border border-field bg-white pl-3 text-base font-normal"
+      >
+        {f.any && <option value="">{f.any}</option>}
+        {f.options.map((o) => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </label>
+  );
+
   const controls = (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
-      {values.toma && (
-        <label className="col-span-full block max-w-sm text-sm font-medium">
-          ¿Cuánto podés sumar a tu equipo? (USD)
-          <input type="hidden" name="toma" value={values.toma} />
-          <input name="aporte" inputMode="numeric" pattern="[0-9]*" maxLength={5} defaultValue={values.aporte ?? ""} onBlur={apply} className="mt-1.5 block h-12 w-full rounded-control border border-field bg-white px-3 text-base font-normal" />
-        </label>
-      )}
-      {values.destacados && <input type="hidden" name="destacados" value="si" />}
-      {fields.map((f) => {
-        const current = String(values[f.name] ?? "");
-        return (
-          <label key={f.name} className="block text-sm font-medium">
-            {f.label}
-            <select
-              name={f.name}
-              defaultValue={current}
-              onChange={apply}
-              className="select-arrow mt-1.5 block h-12 w-full rounded-control border border-field bg-white pl-3 text-base font-normal"
-            >
-              {f.any && <option value="">{f.any}</option>}
-              {f.options.map((o) => (
-                <option key={o.value} value={o.value}>{o.label}</option>
-              ))}
-            </select>
+    <>
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
+        {values.toma && (
+          <label className="col-span-full block max-w-sm text-sm font-medium">
+            ¿Cuánto podés sumar a tu equipo? (USD)
+            <input type="hidden" name="toma" value={values.toma} />
+            <input name="aporte" inputMode="numeric" pattern="[0-9]*" maxLength={5} defaultValue={values.aporte ?? ""} onBlur={apply} className="mt-1.5 block h-12 w-full rounded-control border border-field bg-white px-3 text-base font-normal" />
           </label>
-        );
-      })}
-    </div>
+        )}
+        {CARRIED.map((name) => values[name] && <input key={name} type="hidden" name={name} value={values[name]} />)}
+        {fields.filter((f) => !f.more).map(select)}
+      </div>
+      <details open={showMore} onToggle={(e) => setShowMore(e.currentTarget.open)} className="mt-2">
+        <summary className="inline-flex min-h-11 items-center font-medium text-luzu underline underline-offset-4">{showMore ? "Menos filtros" : "Más filtros"}</summary>
+        <div className="mt-2 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">{fields.filter((f) => f.more).map(select)}</div>
+      </details>
+    </>
   );
 
   return (

@@ -1,6 +1,10 @@
 # Cambios
 
 ## Sin publicar
+- Portada: los tres caminos van primero, los destacados se deslizan en el celular con lo de entrega inmediata adelante y no se repiten canje y reparación en largo.
+- Catálogo: dos equipos por fila en el celular, tres filtros a la vista y el resto en «Más filtros».
+- Comparador: entra completo en el celular, nombres fijos y «Solo diferencias».
+- Pie e introducciones más cortos en el celular. El botón flotante se oculta donde ya hay contacto.
 - Agendar ya no es un callejón: sin horarios publicados se arma un pedido de visita con días y horario preferidos.
 - Búsqueda sin resultados: botón para pedir ese equipo con los filtros incluidos.
 - El aviso de mensaje copiado no tapa el botón, se cierra y se va solo.

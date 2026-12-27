@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const PRODUCT = "/equipos/iphone-15-128gb-demo-2";
-const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-128gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos", "/creditos"];
+const PAGES = ["/", "/equipos", PRODUCT, "/plan-canje", "/servicio-tecnico", "/asesor", "/agendar", "/comparar", "/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3&uso=redes-y-fotos", "/nosotros", "/preguntas-frecuentes", "/contacto", "/privacidad", "/terminos", "/creditos"];
 
 const choose = (page: Page, group: string, option: string) =>
   page.getByRole("group", { name: group }).getByText(option, { exact: true }).click();
@@ -40,12 +40,14 @@ test("los filtros quedan en la URL y se pueden quitar", async ({ page }) => {
   await page.goto("/equipos");
   const toggle = page.getByText("Filtrar y ordenar");
   if (await toggle.isVisible()) await toggle.click();
+  await page.getByText("Más filtros").click();
   await page.getByRole("combobox", { name: "Condición" }).focus();
   await page.getByRole("combobox", { name: "Condición" }).selectOption("usado");
   await expect(page).toHaveURL(/condicion=usado/);
   await expect(page.getByRole("combobox", { name: "Condición" })).toBeFocused();
   await page.getByRole("combobox", { name: "Orden" }).selectOption("precio-asc");
-  await expect(page).toHaveURL(/condicion=usado.*orden=precio-asc/);
+  await expect(page).toHaveURL(/orden=precio-asc/);
+  await expect(page).toHaveURL(/condicion=usado/);
   await expect(page.getByTestId("product-card")).toHaveCount(5);
   await expect(page.getByTestId("product-card").first()).toContainText("USD 333");
   await page.reload();
@@ -335,4 +337,41 @@ test("se navega con teclado", async ({ page, isMobile }) => {
     await expect(page).toHaveURL(/plan-canje/);
     await expect(page.getByRole("dialog")).toBeHidden();
   }
+});
+
+test("celular: los tres caminos en la segunda pantalla y equipos en la primera del catálogo", async ({ page, isMobile }) => {
+  test.skip(!isMobile);
+  const top = async (text: string) => (await page.getByText(text).first().boundingBox())!.y;
+  const height = page.viewportSize()!.height;
+  await page.goto("/");
+  expect(await top("Quiero reparar mi iPhone")).toBeLessThan(height * 2);
+  await expect(page.getByRole("link", { name: "Ver entrega inmediata" })).toHaveAttribute("href", "/equipos?entrega=inmediata");
+  await page.goto("/equipos");
+  const cards = page.getByTestId("product-card");
+  const [first, second] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
+  expect(first.y).toBeLessThan(height * 0.7);
+  expect(second.y).toBe(first.y);
+});
+
+test("comparador: entra en pantalla y filtra lo que es igual", async ({ page }) => {
+  await page.goto("/comparar?equipos=iphone-15-128gb-demo-2,iphone-14-pro-256gb-demo-3,iphone-13-pro-128gb-demo-4&uso=redes-y-fotos");
+  await expect(page.getByRole("columnheader")).toHaveCount(3);
+  for (const header of await page.getByRole("columnheader").all()) {
+    const box = (await header.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+  await expect(page.getByRole("rowheader", { name: "Condición" })).toBeVisible();
+  await page.getByRole("switch", { name: "Solo diferencias" }).click();
+  await expect(page).toHaveURL(/uso=redes-y-fotos&diferencias=si/);
+  await expect(page.getByRole("rowheader", { name: "Condición" })).toHaveCount(0);
+  await expect(page.getByRole("rowheader", { name: "Precio" })).toBeVisible();
+});
+
+test("cambiar un filtro conserva la entrega elegida arriba", async ({ page }) => {
+  await page.goto("/equipos?entrega=inmediata");
+  const toggle = page.getByText("Filtrar y ordenar");
+  if (await toggle.isVisible()) await toggle.click();
+  await page.getByRole("combobox", { name: "Presupuesto" }).selectOption("600");
+  await expect(page).toHaveURL(/precioMax=600/);
+  await expect(page).toHaveURL(/entrega=inmediata/);
 });

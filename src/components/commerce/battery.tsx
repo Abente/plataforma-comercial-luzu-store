@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
+
 /** El dato que más pesa al comprar usado: se ve antes de leer. */
-export function Battery({ pct, label = "Batería " }: { pct: number; label?: string }) {
+export function Battery({ pct, label = "Batería " }: { pct: number; label?: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-2">
       <span aria-hidden className="flex items-center gap-px">

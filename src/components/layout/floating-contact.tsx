@@ -5,8 +5,8 @@ import { ContactLink } from "@/components/commerce/contact-link";
 import { compareList } from "@/components/commerce/visit";
 import type { ContactTarget } from "@/services/contact";
 
-/** En móvil se oculta donde taparía otra acción: la barra de la ficha, la de comparar y los formularios. */
-const HIDDEN_ON_MOBILE = /^\/(equipos\/.+|plan-canje|servicio-tecnico|asesor|agendar|comparar|turno|reparacion)/;
+/** En móvil se oculta donde ya hay contacto a la vista o taparía otra acción: la barra de la ficha, la de comparar y los formularios. */
+const HIDDEN_ON_MOBILE = /^\/(equipos\/.+|plan-canje|servicio-tecnico|asesor|agendar|comparar|contacto|nosotros|preguntas-frecuentes|turno|reparacion)/;
 
 export function FloatingContact({ contact }: { contact: ContactTarget }) {
   const path = usePathname();

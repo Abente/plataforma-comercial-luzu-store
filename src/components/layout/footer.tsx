@@ -13,10 +13,10 @@ export async function Footer() {
   const contact = buildContact(business, generalMessage("pie"));
   return (
     <footer className="on-dark bg-forest text-white">
-      <div className="shell grid grid-cols-2 gap-x-6 gap-y-10 py-16 *:first:col-span-2 *:last:col-span-2 lg:*:first:col-span-1 lg:*:last:col-span-1 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+      <div className="shell grid grid-cols-2 gap-x-6 gap-y-6 pb-6 pt-10 sm:gap-y-10 sm:py-16 *:first:col-span-2 *:last:col-span-2 lg:*:first:col-span-1 lg:*:last:col-span-1 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-xs text-white/80">iPhone nuevos y usados, plan canje, accesorios y servicio técnico.</p>
+          <p className="mt-4 max-w-xs max-sm:hidden text-white/80">iPhone nuevos y usados, plan canje y servicio técnico.</p>
         </div>
         <nav aria-label="Pie de página">
           <ul>
@@ -29,9 +29,6 @@ export async function Footer() {
           <li><Link href="/asesor" className={link}>Encontrá tu iPhone</Link></li>
           <li><Link href="/comparar" className={link}>Comparar equipos</Link></li>
           <li><Link href="/preguntas-frecuentes" className={link}>Preguntas frecuentes</Link></li>
-          <li><Link href="/privacidad" className={link}>Privacidad</Link></li>
-          <li><Link href="/terminos" className={link}>Términos</Link></li>
-          <li><Link href="/creditos" className={link}>Créditos de fotos</Link></li>
         </ul>
         <div>
           <ul>
@@ -45,16 +42,21 @@ export async function Footer() {
             </li>
           </ul>
           {(business.address ?? business.area) && (
-            <p className="mt-3 text-white/80">{business.address ? [business.address, business.locality].filter(Boolean).join(", ") : business.area}</p>
+            <p className="text-white/80 sm:mt-3">{business.address ? [business.address, business.locality].filter(Boolean).join(", ") : business.area}</p>
           )}
           {business.hours?.map((h) => (
             <p key={h.days} className="text-white/80">{h.days}: {h.time}</p>
           ))}
-          <p className="mt-3 text-white/80">Atención presencial con cita previa. <Link href="/agendar" className="underline underline-offset-4">Agendá la tuya</Link>.</p>
+          <p className="mt-3 text-white/80 max-sm:hidden">Atención presencial con cita previa. <Link href="/agendar" className="underline underline-offset-4">Agendá la tuya</Link>.</p>
         </div>
       </div>
       <div className="shell pb-6 text-sm text-white/75">
-        <p className="border-t border-forest-line pr-20 pt-6">
+        <ul className="flex flex-wrap gap-x-6 border-t border-forest-line pt-4">
+          <li><Link href="/privacidad" className={link}>Privacidad</Link></li>
+          <li><Link href="/terminos" className={link}>Términos</Link></li>
+          <li><Link href="/creditos" className={link}>Créditos de fotos</Link></li>
+        </ul>
+        <p className="pr-20 pt-3">
         Luzu Store es un comercio independiente. iPhone y Apple son marcas de Apple Inc.; su mención describe los productos y no implica afiliación.
         </p>
       </div>
