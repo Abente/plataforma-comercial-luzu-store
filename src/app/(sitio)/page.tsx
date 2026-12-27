@@ -105,10 +105,8 @@ export default async function HomePage() {
               Encontrá el equipo ideal para vos, entregá tu iPhone como parte de pago o consultá con nuestros especialistas.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              {all.some(now)
-                ? <ButtonLink href="/equipos?entrega=inmediata" variant="light">Ver entrega inmediata</ButtonLink>
-                : <ButtonLink href="/equipos" variant="light">Ver equipos</ButtonLink>}
-              <ButtonLink href="/plan-canje" variant="outline-light">Cotizar mi iPhone</ButtonLink>
+              <ButtonLink href="/equipos" variant="light">Equipos disponibles</ButtonLink>
+              <ButtonLink href="/plan-canje" variant="outline-light">Plan canje</ButtonLink>
             </div>
             <p className="mt-6 max-w-lg text-white/85">
               Atendemos en persona{business.area ? ` en ${business.area}` : ""}, siempre con cita previa.{" "}
@@ -188,7 +186,10 @@ export default async function HomePage() {
                 </li>
               ))}
             </ol>
-            <ButtonLink href="/plan-canje" className="mt-10">Cotizar mi iPhone</ButtonLink>
+            <ButtonLink href="/plan-canje" className="mt-10 flex-col gap-0! py-2.5 leading-tight">
+              Plan canje
+              <span className="text-sm font-normal text-white/85">Cotizar mi iPhone</span>
+            </ButtonLink>
           </div>
         </div>
       </section>

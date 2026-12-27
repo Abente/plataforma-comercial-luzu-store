@@ -1,6 +1,7 @@
 # Cambios
 
 ## Sin publicar
+- Portada: los botones principales son «Equipos disponibles» (todo el catálogo) y «Plan canje»; en la sección de canje, «Cotizar mi iPhone» queda como aclaración del botón.
 - Portada: los tres caminos van primero, los destacados se deslizan en el celular con lo de entrega inmediata adelante y no se repiten canje y reparación en largo.
 - Catálogo: dos equipos por fila en el celular, tres filtros a la vista y el resto en «Más filtros».
 - Comparador: entra completo en el celular, nombres fijos y «Solo diferencias».

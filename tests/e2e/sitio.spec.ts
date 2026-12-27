@@ -345,7 +345,9 @@ test("celular: los tres caminos en la segunda pantalla y equipos en la primera d
   const height = page.viewportSize()!.height;
   await page.goto("/");
   expect(await top("Quiero reparar mi iPhone")).toBeLessThan(height * 2);
-  await expect(page.getByRole("link", { name: "Ver entrega inmediata" })).toHaveAttribute("href", "/equipos?entrega=inmediata");
+  await expect(page.getByRole("link", { name: "Equipos disponibles", exact: true })).toHaveAttribute("href", "/equipos");
+  await expect(page.locator("main").getByRole("link", { name: "Plan canje", exact: true })).toHaveAttribute("href", "/plan-canje");
+  await expect(page.getByRole("link", { name: "Plan canje Cotizar mi iPhone" })).toHaveAttribute("href", "/plan-canje");
   await page.goto("/equipos");
   const cards = page.getByTestId("product-card");
   const [first, second] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
