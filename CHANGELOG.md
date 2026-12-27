@@ -1,6 +1,7 @@
 # Cambios
 
 ## Sin publicar
+- WhatsApp como canal principal, dirección con mapa y horarios visibles en toda la web. Los horarios públicos se editan en Configuración.
 - Páginas más livianas: entre 21% y 42% menos de JavaScript. La validación del inventario ya no viaja al navegador.
 - Listas de proveedores: «1.250» en una planilla son mil doscientos cincuenta, las notas con comas o comillas no desarman la tabla y los separadores mezclados quedan para revisar.
 - Correcciones: canje que daba USD 0, aviso de margen mínimo de más, celulares sin código de área o con «+54 9 11 15», origen de los mensajes y ceros con signo.

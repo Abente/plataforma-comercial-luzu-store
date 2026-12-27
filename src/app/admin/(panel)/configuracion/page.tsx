@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ActionForm } from "@/components/panel/action-form";
-import { Block, Check, deviceName, Field, ModelOptions, Money, PanelTitle, Row, Rows, Select, STORAGES, Tag } from "@/components/panel/ui";
+import { Area, Block, Check, deviceName, Field, ModelOptions, Money, PanelTitle, Row, Rows, Select, STORAGES, Tag } from "@/components/panel/ui";
 import { formatDay, today } from "@/domain/dates";
 import { ROLE_LABEL, SERVICE_LABEL, VARIANT_LABEL } from "@/domain/operations";
 import { formatUsd } from "@/domain/product";
@@ -29,8 +29,9 @@ export default async function SettingsPage() {
           <Field label="Nombre" name="name" defaultValue={s.name} required /><Field label="Usuario de Instagram" name="instagram" defaultValue={s.instagram} required />
           <Field label="WhatsApp" name="whatsapp" inputMode="tel" defaultValue={s.whatsapp ?? ""} placeholder="549 11 …" hint="Al cargarlo, los botones de contacto pasan a WhatsApp." className="max-sm:col-span-2" />
           <Field label="Zona (pública)" name="area" defaultValue={s.area ?? ""} /><Field label="Localidad (pública)" name="locality" defaultValue={s.locality ?? ""} />
-          <Field label="Dirección (privada)" name="address" defaultValue={s.address ?? ""} hint="Solo la ve quien tiene un turno confirmado." className="max-sm:col-span-2" />
-          <Field label="Enlace del mapa (privado)" name="maps_url" type="url" defaultValue={s.maps_url ?? ""} className="max-sm:col-span-2" />
+          <Field label="Dirección (pública)" name="address" defaultValue={s.address ?? ""} className="max-sm:col-span-2" />
+          <Field label="Enlace del mapa (público)" name="maps_url" type="url" defaultValue={s.maps_url ?? ""} className="max-sm:col-span-2" />
+          <Area label="Horarios (públicos)" name="hours" defaultValue={s.hours?.map((h) => `${h.days}: ${h.time}`).join("\n") ?? ""} placeholder="Lunes a viernes: 10 a 18" className="col-span-full" />
           <Field label="Horas que vale una confirmación de stock" name="stock_max_age_hours" type="number" min={1} max={720} defaultValue={s.stock_max_age_hours} required className="max-sm:col-span-2" />
         </ActionForm>
       </Block>

@@ -16,6 +16,10 @@ export const businessSchema = z.strictObject({
 });
 export type Business = z.infer<typeof businessSchema>;
 
+/** La dirección completa; si falta, la zona. */
+export const placeOf = (b: Pick<Business, "address" | "locality" | "area">): string | null =>
+  b.address ? [b.address, b.locality].filter(Boolean).join(", ") : b.area;
+
 export const faqsSchema = z.array(
   z.strictObject({ id: z.string(), topic: z.string(), question: z.string(), answer: z.string() }),
 );

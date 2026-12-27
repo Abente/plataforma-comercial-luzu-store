@@ -241,8 +241,10 @@ export const saveBusiness = async (input: FormData) =>
     name: required("el nombre", 60), instagram: required("el usuario de Instagram", 80).pipe(instagramSchema),
     whatsapp: z.preprocess((v) => blankToNull(typeof v === "string" ? v.replace(/\D/g, "") : v), z.string().regex(/^549\d{10}$/, "WhatsApp: 549 + código de área + número, sin 0 ni 15.").nullable()),
     area: text(80), locality: text(80), address: text(160), maps_url: z.preprocess(blankToNull, z.url({ protocol: /^https$/, error: "El mapa tiene que ser un enlace https." }).nullish()).transform((v) => v ?? null),
+    hours: text(400).refine((v) => (v ?? "").split("\n").every((l) => !l.trim() || /^[^:]+:\s*\S/.test(l)), "Un renglón por día, así: Sábados: 10 a 13.")
+      .transform((v) => v?.split("\n").filter((l) => l.trim()).map((l) => ({ days: l.slice(0, l.indexOf(":")).trim(), time: l.slice(l.indexOf(":") + 1).trim() })) ?? null),
     stock_max_age_hours: z.coerce.number().int().min(1).max(720),
-  }), input, async (tx, d) => { await tx`update public.business_settings set ${tx(d)}`; }, "admin");
+  }), input, async (tx, d) => { await tx`update public.business_settings set ${tx({ ...d, hours: d.hours && tx.json(d.hours) })}`; }, "admin");
 export const saveQuoteRules = async (input: FormData) =>
   staffAction(z.object({ auto_quote: checkbox, trade_battery_min: optionalInt(1, 100, "La batería va de 1 a 100.") })
     .refine((d) => !d.auto_quote || d.trade_battery_min !== null, "Para cotizar solo, definí desde qué batería se descuenta el cambio."), input,

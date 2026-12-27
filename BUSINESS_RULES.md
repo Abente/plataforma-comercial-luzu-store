@@ -15,7 +15,7 @@ Fuentes: LUZU_CONTEXT.md (26/12/2026) y el prompt maestro. Tres categorías que 
 | Un canje queda "pendiente de evaluación" salvo que haya tablas cargadas, vigentes y activadas por un admin; ahí la web muestra una estimación preliminar | `domain/quote.ts` |
 | El cliente no califica el estado: responde qué se ve en pantalla, bordes y tapa, y manda la peor respuesta. La escala es una propuesta, falta que Pedro la confirme | `cosmeticOf` en `domain/requests.ts` |
 | Si falta un descuento, el equipo fue reparado o el cliente no sabe un dato, no se estima: lo evalúa una persona | `domain/quote.ts` |
-| La dirección se muestra solo con el turno confirmado | `appointment_by_token` |
+| La dirección, los horarios y el WhatsApp son públicos y se informan siempre (confirmado 27/12/2026) | `content/business.json`; con base conectada, Configuración |
 | Turnos cada media hora: lunes a viernes de 10 a 18, sábados de 10 a 13, domingos cerrado | `visitTimes` en `domain/requests.ts`; con base conectada, la disponibilidad del panel |
 | Un turno no reserva el equipo | agenda y panel |
 | Una venta exige comprobante y pago acreditado | `register_sale` |

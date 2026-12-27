@@ -230,7 +230,7 @@ test("el cliente cotiza su canje y agenda sin repetir datos", async () => {
   await client.getByRole("button", { name: "Pedir turno" }).click();
   await expect(client.getByRole("heading", { name: "Recibimos tu pedido de turno" })).toBeVisible();
   turnUrl = client.url();
-  expect(await client.content()).not.toContain("Calle de Prueba");
+  await expect(client.getByRole("main")).toContainText("Calle de Prueba 123, San Justo");
   expect((await client.request.get(`${turnUrl}/calendario`)).status()).toBe(404);
 });
 
@@ -240,7 +240,7 @@ test("un horario tomado deja de ofrecerse", async () => {
   await expect(client.getByRole("group", { name: "Horario" }).locator("label").first()).not.toHaveText("10:00");
 });
 
-test("la dirección aparece recién al confirmar el turno", async () => {
+test("confirmado el turno se agrega al calendario, y la dirección es pública", async () => {
   await admin.goto("/admin");
   await expect(admin.getByRole("link", { name: /Sin responder\s*1/ })).toBeVisible();
   await expect(admin.getByText("@ana.prueba").first()).toBeVisible();
@@ -248,11 +248,12 @@ test("la dirección aparece recién al confirmar el turno", async () => {
   await admin.getByRole("button", { name: "Confirmar", exact: true }).click();
   await expect(admin.getByText("Confirmado", { exact: true })).toBeVisible();
   await client.goto(turnUrl);
-  await expect(client.getByText("Calle de Prueba 123")).toBeVisible();
+  await expect(client.getByRole("main").getByText("Calle de Prueba 123")).toBeVisible();
   const ics = await (await client.request.get(`${turnUrl}/calendario`)).text();
   expect(ics).toContain("BEGIN:VEVENT");
+  expect(ics).toContain("LOCATION:Calle de Prueba 123");
   await client.goto("/contacto");
-  expect(await client.content()).not.toContain("Calle de Prueba");
+  await expect(client.getByRole("main")).toContainText("Calle de Prueba 123, San Justo");
 });
 
 test("venta con canje: ganancia y capital sin contar dos veces", async () => {
@@ -394,6 +395,37 @@ test("integraciones: exigen firma y no aceptan pedidos sueltos", async ({ reques
   await admin.goto("/admin/clientes?q=ana");
   await admin.getByRole("link", { name: /Ana Prueba/ }).click();
   await expect(admin.getByText(/Conversación iniciada el/)).toBeVisible();
+});
+
+test("los horarios públicos se editan en el panel", async () => {
+  await admin.goto("/admin/configuracion");
+  const hours = admin.getByLabel("Horarios (públicos)");
+  await expect(hours).toHaveValue("Lunes a viernes: 10 a 18\nSábados: 10 a 13\nDomingos: cerrado");
+  const form = admin.locator("form").filter({ has: hours });
+  await hours.fill("de lunes a viernes");
+  await form.getByRole("button", { name: "Guardar" }).click();
+  await expect(form.getByText("Un renglón por día")).toBeVisible();
+  await hours.fill("Lunes a viernes: 9 a 17");
+  await form.getByRole("button", { name: "Guardar" }).click();
+  await expect(async () => {
+    await client.goto("/contacto");
+    await expect(client.getByRole("main")).toContainText("Lunes a viernes: 9 a 17", { timeout: 1000 });
+  }).toPass();
+});
+
+test("sin WhatsApp cargado, consultar copia el mensaje, abre Instagram y el aviso no tapa el botón", async () => {
+  await client.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await client.context().route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await client.goto("/contacto");
+  const write = client.getByRole("main").getByRole("link", { name: "Escribir por Instagram" });
+  const popup = client.waitForEvent("popup");
+  await write.click();
+  expect((await popup).url()).toBe("https://ig.me/m/luzu_store");
+  await client.bringToFront();
+  await expect(client.getByText("Copiamos tu mensaje")).toBeVisible();
+  expect(await client.evaluate(() => navigator.clipboard.readText())).toContain("Ref:");
+  await write.click({ trial: true });
+  await expect(client.getByText("Copiamos tu mensaje")).toBeHidden({ timeout: 8000 });
 });
 
 test("todas las pantallas del panel: accesibles y sin desborde en el celular", async () => {

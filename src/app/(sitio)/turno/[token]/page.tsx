@@ -33,7 +33,7 @@ export default async function AppointmentPage({ params }: PageProps<"/turno/[tok
   return (
     <>
       <PageIntro title={TITLE[turn.status]}>
-        {turn.status === "pendiente" && <p>Falta que una persona lo confirme. Guardá esta página: acá vas a ver la confirmación y la dirección.</p>}
+        {turn.status === "pendiente" && <p>Falta que una persona lo confirme. Guardá esta página: acá vas a ver la confirmación.</p>}
         {turn.status === "confirmado" && !turn.address && <p>La dirección te la pasamos por mensaje.</p>}
       </PageIntro>
       <div className="shell max-w-3xl! pb-28">

@@ -12,7 +12,7 @@
 | Catálogo y filtros | Funcional | Funcional, con presupuesto, uso, valor de toma y dinero disponible |
 | Compartir fichas, comparador, enlaces cortos de Instagram | Pendiente | Funcional |
 | Equipo elegido que acompaña la visita | Parcial (solo canje) | Funcional en canje, agenda, asesor y mensajes |
-| Mensajes de WhatsApp | Parcial | Parcial: **falta el número**. Mientras tanto, Instagram |
+| Mensajes de WhatsApp | Parcial | Funcional: WhatsApp 11 3097-7922, con Instagram como alternativa |
 | Guardar canjes y consultas técnicas | Simulada: armaba el mensaje y lo aclaraba | Con base. Sin base, sigue armando el mensaje |
 | Cotización preliminar | Pendiente | Con base. **Apagada hasta cargar tablas autorizadas** |
 | Agenda con confirmación | Pendiente | Con base. **Apagada hasta cargar horarios**: mientras tanto arma un pedido de visita por mensaje, que no reserva |
@@ -36,14 +36,12 @@
 
 ## Bloquea la publicación (depende del responsable)
 1. Dónde vive la base: Supabase (recomendado) o Base44, como Barbanaza.
-2. Número de WhatsApp.
-3. Logo oficial. Hoy se muestra el nombre en texto y un ícono verde liso.
-4. Inventario aprobado con precios, garantía y fotos.
-5. Dirección, horarios y si se publica San Justo.
-6. Tablas de canje y lista de reparaciones, para activar la cotización.
-7. Revisión legal de privacidad y términos.
-8. Dominio y cuenta de hosting (paga).
-9. Para los encargos: hora de corte, días laborales, monto de seña, cancelaciones, reglas de precio y margen mínimo.
+2. Logo oficial. Hoy se muestra el nombre en texto y un ícono verde liso.
+3. Inventario aprobado con precios, garantía y fotos.
+4. Tablas de canje y lista de reparaciones, para activar la cotización.
+5. Revisión legal de privacidad y términos.
+6. Dominio y cuenta de hosting (paga).
+7. Para los encargos: hora de corte, días laborales, monto de seña, cancelaciones, reglas de precio y margen mínimo.
 
 También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_PENDIENTES.md, y el enlace linktr.ee/luzustore, que no se pudo abrir desde el entorno de desarrollo.
 
@@ -51,7 +49,7 @@ También a confirmar: las reglas C de BUSINESS_RULES.md y las de BUSINESS_RULES_
 | Tema | Resolución |
 |---|---|
 | El contexto prioriza una landing funcional, no todas las fases | Se cerró la Fase 1 antes de abrir la 2 |
-| San Justo solo si se confirma | Se publica "Zona Oeste, Buenos Aires". Al cargar `locality`, cambia en títulos y datos estructurados |
+| San Justo solo si se confirma | Confirmado el 27/12/2026: se publican dirección, localidad y horarios |
 | Hay logo oficial | Se quitó el ícono provisorio con letra |
 | Asesor: Fase 3 en ambos | Se adelantó la versión por reglas |
 

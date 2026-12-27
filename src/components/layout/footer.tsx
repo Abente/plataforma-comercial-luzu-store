@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContactLink } from "@/components/commerce/contact-link";
 import { Logo } from "@/components/ui/logo";
+import { placeOf } from "@/domain/content";
 import { getBusiness } from "@/repositories/content";
 import { buildContact } from "@/services/contact";
 import { generalMessage } from "@/services/messages";
@@ -41,9 +42,7 @@ export async function Footer() {
               </a>
             </li>
           </ul>
-          {(business.address ?? business.area) && (
-            <p className="text-white/80 sm:mt-3">{business.address ? [business.address, business.locality].filter(Boolean).join(", ") : business.area}</p>
-          )}
+          {placeOf(business) && <p className="text-white/80 sm:mt-3">{placeOf(business)}</p>}
           {business.hours?.map((h) => (
             <p key={h.days} className="text-white/80">{h.days}: {h.time}</p>
           ))}

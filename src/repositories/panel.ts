@@ -155,7 +155,7 @@ export const getRequest = async (tx: Tx, id: string) => (await tx<RequestRow[]>`
 
 // ---------- Configuración ----------
 export interface Settings {
-  name: string; instagram: string; whatsapp: string | null; area: string | null; locality: string | null; address: string | null; maps_url: string | null;
+  name: string; instagram: string; whatsapp: string | null; area: string | null; locality: string | null; address: string | null; maps_url: string | null; hours: { days: string; time: string }[] | null;
   order_cutoff: string | null; order_weekdays: number[]; stock_max_age_hours: number; auto_quote: boolean; trade_battery_min: number | null;
 }
 export const getSettings = async (tx: Tx) => ({

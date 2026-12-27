@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ContactLink } from "@/components/commerce/contact-link";
 import { PageIntro } from "@/components/layout/page-intro";
 import { buttonClass } from "@/components/ui/button";
+import { placeOf } from "@/domain/content";
 import { getBusiness } from "@/repositories/content";
 import { buildContact } from "@/services/contact";
 import { generalMessage } from "@/services/messages";
@@ -35,7 +36,7 @@ export default async function ContactPage() {
         <section>
           <h2 className="text-heading">Dónde estamos</h2>
           <p className="mt-5 text-soft">
-            {business.address ? `${business.address}${business.locality ? `, ${business.locality}` : ""}` : `${business.area ? `${business.area}. ` : ""}Te pasamos la dirección al coordinar tu visita.`}
+            {business.address ? placeOf(business) : `${business.area ? `${business.area}. ` : ""}Te pasamos la dirección al coordinar tu visita.`}
           </p>
           {business.mapsUrl && (
             <a href={business.mapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-luzu underline underline-offset-4">Cómo llegar</a>

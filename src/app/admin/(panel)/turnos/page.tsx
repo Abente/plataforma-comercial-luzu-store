@@ -41,7 +41,7 @@ export default async function AppointmentsPage() {
   return (
     <>
       <PanelTitle>Turnos</PanelTitle>
-      <p className="mb-6 max-w-2xl text-soft">El cliente ve la dirección recién cuando confirmás. La web no le avisa sola: mandale el enlace del turno.</p>
+      <p className="mb-6 max-w-2xl text-soft">La web no le avisa sola al cliente: cuando confirmes, mandale el enlace del turno.</p>
       <Rows empty="No hay turnos por atender.">{d.open.map((a) => <Visit key={a.id} a={a} now={now} />)}</Rows>
       {d.closed.length > 0 && <details className="mt-6"><summary className="cursor-pointer py-2 font-medium">Últimos turnos cerrados</summary><Rows empty="">{d.closed.map((a) => <Row key={a.id} href={`/admin/clientes/${a.lead_id}`} title={<Person name={a.name} instagram={a.instagram_username} />} tag={<Tag>{APPOINTMENT_STATUS_LABEL[a.status]}</Tag>} detail={APPOINTMENT_REASON_LABEL[a.reason]} side={formatDay(dayOf(a.starts))} />)}</Rows></details>}
       {d.admin && (

@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { env } from "@/config/env";
 import type { PublicProduct } from "@/domain/product";
 import type { FAULTS } from "@/domain/requests";
+import { placeOf } from "@/domain/content";
 import { getBusiness, getFaqs, getTestimonials } from "@/repositories/content";
 import { getFeaturedProducts, getPublicProducts } from "@/services/catalog";
 import heroImage from "../../../public/img/hero.webp";
@@ -109,7 +110,7 @@ export default async function HomePage() {
               <ButtonLink href="/plan-canje" variant="outline-light">Plan canje</ButtonLink>
             </div>
             <p className="mt-6 max-w-lg text-white/85">
-              Atendemos en persona{business.area ? ` en ${business.area}` : ""}, siempre con cita previa.{" "}
+              Atendemos en persona{placeOf(business) && ` en ${placeOf(business)}`}, siempre con cita previa.{" "}
               <Link href="/agendar" className="font-medium text-white underline underline-offset-4">Agendá tu visita</Link>
             </p>
           </div>

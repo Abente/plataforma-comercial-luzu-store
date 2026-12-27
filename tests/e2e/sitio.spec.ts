@@ -26,6 +26,9 @@ for (const path of PAGES) {
   });
 }
 
+/** Lo que el cliente manda por WhatsApp. */
+const sent = (chat: Page) => new URL(chat.url()).searchParams.get("text")!;
+
 test("el catálogo no muestra vendidos, reservados ni sin confirmar", async ({ page, request }) => {
   await page.goto("/equipos");
   await expect(page.getByTestId("product-card")).toHaveCount(7);
@@ -128,7 +131,7 @@ test("plan canje: valida, adapta preguntas, conserva el avance y no promete rece
 });
 
 test("el equipo elegido acompaña la visita y se cambia sin perder el formulario", async ({ page, context }) => {
-  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto(PRODUCT);
   const popup = page.waitForEvent("popup");
   await page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first().click();
@@ -143,17 +146,13 @@ test("el equipo elegido acompaña la visita y se cambia sin perder el formulario
   await expect(page.getByRole("radio", { name: "128 GB" })).toBeChecked();
   const chosen = (await page.getByLabel("Cambiar equipo").locator("option:checked").textContent())!.split(",")[0]!;
   await page.goto("/contacto");
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const second = page.waitForEvent("popup");
-  await page.getByRole("main").getByRole("link", { name: /Instagram|Escrib|Consult/ }).first().click();
-  await second;
-  await page.bringToFront();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`Me interesa: ${chosen}`);
+  await page.getByRole("main").getByRole("link", { name: "Escribir por WhatsApp" }).click();
+  expect(sent(await second)).toContain(`Me interesa: ${chosen}`);
 });
 
 test("agendar desde la ficha mantiene el equipo aunque la agenda esté apagada", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto(PRODUCT);
   await page.getByRole("link", { name: "Agendar para verlo" }).click();
   await expect(page.getByRole("region", { name: "Equipo que te interesa" })).toContainText("iPhone 15 128 GB");
@@ -177,28 +176,12 @@ test("agendar desde la ficha mantiene el equipo aunque la agenda esté apagada",
   await page.getByRole("button", { name: "Preparar pedido" }).click();
   await expect(page.getByText("Todavía no es un turno")).toBeVisible();
   const popup = page.waitForEvent("popup");
-  await page.getByRole("link", { name: "Copiar y abrir Instagram" }).click();
-  await popup;
-  await page.bringToFront();
-  const message = await page.evaluate(() => navigator.clipboard.readText());
+  await page.getByRole("link", { name: "Enviar por WhatsApp" }).click();
+  const message = sent(await popup);
   expect(message).toContain("Me interesa: iPhone 15 128 GB");
   expect(message).toMatch(/Día: sábado,? .*\nHorario: 12:30/);
   expect(message).toMatch(/Ref: DEMO-\S+ · web-agenda/);
   expect(message.match(/Me interesa/g)).toHaveLength(1);
-});
-
-test("el aviso de copiado no tapa el botón y se va solo", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
-  await page.goto(PRODUCT);
-  const consult = page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first();
-  const popup = page.waitForEvent("popup");
-  await consult.click();
-  await popup;
-  await page.bringToFront();
-  await expect(page.getByText("Copiamos tu mensaje")).toBeVisible();
-  await consult.click({ trial: true });
-  await expect(page.getByText("Copiamos tu mensaje")).toBeHidden({ timeout: 8000 });
 });
 
 test("compartir tiene nombre y copia el enlace", async ({ page, context }) => {
@@ -210,14 +193,11 @@ test("compartir tiene nombre y copia el enlace", async ({ page, context }) => {
 });
 
 test("sin resultados ofrece pedir ese equipo con lo que se filtró", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto("/equipos?precioMax=300&modelo=iphone-13-pro");
   const popup = page.waitForEvent("popup");
   await page.getByRole("link", { name: "Pedir este equipo" }).click();
-  await popup;
-  await page.bringToFront();
-  const message = await page.evaluate(() => navigator.clipboard.readText());
+  const message = sent(await popup);
   expect(message).toContain("Modelo: iPhone 13 Pro");
   expect(message).toContain("Presupuesto: hasta USD 300");
   expect(message).toContain("Ref: web-busqueda");
@@ -321,16 +301,32 @@ test("asesor: hasta tres equipos con pros y contras", async ({ page }) => {
   await expect(page.getByTestId("recommendation").first()).toContainText("Para tener en cuenta");
 });
 
-test("sin WhatsApp confirmado, consultar copia el mensaje y abre Instagram", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await context.route("https://ig.me/**", (r) => r.fulfill({ body: "ok" }));
+test("consultar abre el WhatsApp del negocio con el mensaje escrito", async ({ page, context }) => {
+  await context.route("https://wa.me/**", (r) => r.fulfill({ body: "ok" }));
   await page.goto(PRODUCT);
   const popup = page.waitForEvent("popup");
   await page.getByRole("link", { name: /^Consultar/ }).filter({ visible: true }).first().click();
-  expect((await popup).url()).toBe("https://ig.me/m/luzu_store");
-  await expect(page.getByText("Copiamos tu mensaje")).toBeVisible();
-  await page.bringToFront();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("iPhone 15, 128 GB, usado");
+  const chat = await popup;
+  expect(chat.url()).toContain("https://wa.me/5491130977922?text=");
+  expect(sent(chat)).toContain("iPhone 15, 128 GB, usado");
+});
+
+test("dirección, mapa, horarios e Instagram están a la vista sin pedir turno", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("main").getByText("Dr. Ignacio Arieta 2195, San Justo").first()).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toContainText("Dr. Ignacio Arieta 2195, San Justo");
+  await expect(footer).toContainText("Lunes a viernes: 10 a 18");
+  await expect(footer.getByRole("link", { name: "Instagram @luzu_store" })).toBeVisible();
+  await page.goto("/contacto");
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Dr. Ignacio Arieta 2195, San Justo");
+  await expect(main).toContainText("Sábados: 10 a 13");
+  await expect(main).toContainText("Domingos: cerrado");
+  await expect(main.getByRole("link", { name: "Cómo llegar" })).toHaveAttribute("href", /google\.com\/maps.*Arieta/);
+  await page.goto("/agendar");
+  await expect(page.getByRole("main")).toContainText("Dr. Ignacio Arieta 2195, San Justo");
+  await expect(page.getByText("te pasamos la dirección")).toHaveCount(0);
 });
 
 test("se navega con teclado", async ({ page, isMobile }) => {

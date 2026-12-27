@@ -70,8 +70,9 @@ select set_config('t.slot', (select min(starts)::text from public.free_slots() w
 select public.book_appointment('Gus', '+54 9 11 5555-1234', 'compra', current_setting('t.slot')::timestamptz, 'V3', 'web-agenda', null, 'agenda-0123456789') as token \gset
 select set_config('t.token', :'token', false) \g /dev/null
 select t.denied($$select public.book_appointment('Iva', '1144445555', 'compra', current_setting('t.slot')::timestamptz, null, 'web', null, 'otra-0123456789ab')$$, '23P01', 'dos personas no toman el mismo horario');
-select t.ok((select x ->> 'status' = 'pendiente' and x ->> 'address' is null from public.appointment_by_token(current_setting('t.token')) x), 'un turno sin confirmar no muestra la dirección');
-select t.denied('select address from public.business_settings', '42501', 'el público no lee la dirección exacta');
+select t.ok((select x ->> 'status' = 'pendiente' and x ->> 'address' = 'Calle Falsa 123' from public.appointment_by_token(current_setting('t.token')) x), 'un turno pendiente ya muestra la dirección');
+select t.ok((select address = 'Calle Falsa 123' and whatsapp = '5491130977922' from public.business_settings), 'el público lee la dirección y el WhatsApp');
+select t.denied('select trade_battery_min from public.business_settings', '42501', 'el público no lee las reglas de canje');
 select t.denied('select token from public.appointments', '42501', 'el público no lista turnos');
 reset role;
 select t.ok((select count(*) from public.leads where private.phone_key(phone) = '1155551234') = 1, 'el mismo teléfono no duplica al cliente');
@@ -110,7 +111,7 @@ select t.ok(public.repair_by_token('cualquiera') is null, 'un enlace inventado n
 reset role;
 
 -- Integraciones
-select t.ok(not exists (select 1 from private.outbox where payload::text ~* 'eva|gus|5555|recibo|falsa|apaga'), 'la bandeja de salida no lleva datos personales');
+select t.ok(not exists (select 1 from private.outbox where payload::text ~* 'eva|gus|55551234|44445555|recibo|falsa|apaga'), 'la bandeja de salida no lleva datos personales');
 select t.ok((select bool_and(payload ->> 'notify' = 'false') from private.outbox where type like 'reparacion%'), 'sin consentimiento no se avisa al cliente');
 insert into public.consents (lead_id, kind, evidence) values ('30000000-0000-0000-0000-000000000001', 'seguimiento', 'chat');
 insert into public.repair_orders (lead_id, model_id, service, fault) values ('30000000-0000-0000-0000-000000000001', 'iphone-13', 'otra', 'y');

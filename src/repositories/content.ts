@@ -15,9 +15,8 @@ export const getBusiness = cache(async (): Promise<Business> => {
   const local = businessSchema.parse(business);
   if (!env.hasDatabase) return local;
   try {
-    const [row] = await asPublic((tx) => tx`select name, instagram, whatsapp, area, locality, hours from public.business_settings`);
-    // Dirección y mapa quedan en null a propósito: se comparten con el turno confirmado.
-    return businessSchema.parse({ ...row, address: null, mapsUrl: null });
+    const [row] = await asPublic((tx) => tx`select name, instagram, whatsapp, area, locality, address, maps_url as "mapsUrl", hours from public.business_settings`);
+    return businessSchema.parse(row);
   } catch (error) {
     console.error("[contenido] base no disponible, se usa el archivo", error);
     return local;

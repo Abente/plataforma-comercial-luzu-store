@@ -16,7 +16,7 @@
 | `sales` | Ventas con comprobante, canje recibido, anulación | Admin y vendedor |
 | `sale_internal`, `expenses` | Gastos de cada venta y del negocio | Solo admin |
 | `events` | Clics de contacto, anónimos | Admin y vendedor |
-| `business_settings`, `faqs`, `testimonials` | Configuración y contenido | Público sin dirección; edita admin |
+| `business_settings`, `faqs`, `testimonials` | Configuración y contenido | El público ve los datos de contacto; edita admin |
 | `profiles`, `audit_log` | Usuarios y auditoría | Admin |
 | esquema `private` | Contraseñas, sesiones, límites de envío, cola de avisos | Solo por funciones |
 
@@ -36,7 +36,7 @@ Abastecimiento (`20261227100000_abastecimiento.sql`):
 - Un turno no se superpone con otro pendiente o confirmado.
 - Una venta exige equipo sin vender y comprobante. `vendido` y `venta-confirmada` no se pueden poner a mano.
 - La venta con canje crea la unidad recibida con su valor de toma como costo, en la misma operación. Anularla la da de baja; si ya se revendió, no deja anular.
-- La dirección solo sale con un turno confirmado.
+- La dirección y los horarios son públicos; las reglas de canje y de abastecimiento, no.
 - Una cotización definitiva exige quién y cuándo revisó el equipo.
 - Costos, precios, estados y configuración quedan en `audit_log`. IMEI y contraseñas no se copian ahí.
 

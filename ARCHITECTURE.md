@@ -45,7 +45,7 @@ El asesor ya devuelve equipos, motivos, ventajas y límites estructurados. Un mo
 | Fotos de clientes por el chat | No hay almacenamiento privado para ellas todavía |
 | Teléfono y @usuario se piden solo si hay base, y son opcionales | Sin guardar la solicitud no sirven: la conversación llega desde la cuenta del cliente |
 | Asesor adelantado de la Fase 3 | La portada lo necesita y son reglas simples sobre el inventario |
-| Instagram si no hay WhatsApp | El número está pendiente. Instagram no admite texto precargado: se copia al portapapeles |
+| Instagram si no hay WhatsApp | WhatsApp es el canal principal. Si se borra el número, Instagram no admite texto precargado: se copia al portapapeles |
 | Postgres común, sin SDK de Supabase | Sirve en Supabase o en cualquier otro Postgres. El navegador nunca habla con la base |
 | Sesión propia: scrypt y token opaco en cookie `httpOnly` | Dos o tres usuarios sin registro público. No depende del proveedor de la base |
 | Fotos de producto en la base, WebP de hasta 1400 px | Son pocas y livianas; evita otro servicio. Pasarlas a un almacenamiento si superan unos cientos |
